@@ -1,0 +1,68 @@
+/* NagarNetra - Responsive Adjustments */
+
+@media (max-width: 1200px) {
+    .main-content {
+        padding: var(--space-24);
+    }
+}
+
+@media (max-width: 992px) {
+    .main-sidebar {
+        transform: translateX(-100%);
+    }
+    
+    .main-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+    }
+    
+    .display-lg {
+        font-size: 40px;
+    }
+    
+    .display-md {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .grid-container {
+        grid-template-columns: repeat(8, 1fr);
+    }
+    
+    .th-hide-mobile {
+        display: none;
+    }
+    
+    .td-hide-mobile {
+        display: none;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-12);
+    }
+}
+
+@media (max-width: 576px) {
+    .grid-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .display-lg {
+        font-size: 32px;
+    }
+    
+    .display-md {
+        font-size: 24px;
+    }
+    
+    .container {
+        padding-right: var(--space-16);
+        padding-left: var(--space-16);
+    }
+}

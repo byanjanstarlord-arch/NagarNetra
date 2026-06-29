@@ -1,0 +1,118 @@
+/* NagarNetra - Design Tokens and CSS Variables */
+
+:root {
+    /* Color Tokens (Global Palette) */
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-success: #10B981;
+    --color-warning: #F59E0B;
+    --color-danger: #EF4444;
+    --color-info: #06B6D4;
+    --color-purple: #7C3AED;
+
+    /* Spacing System (defined scale in SDS-002) */
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-40: 40px;
+    --space-48: 48px;
+    --space-64: 64px;
+    --space-80: 80px;
+    --space-96: 96px;
+
+    /* Border Radius System */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+
+    /* Typography Foundations */
+    --font-primary: 'Plus Jakarta Sans', 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* Animation Speeds */
+    --transition-fast: 150ms ease;
+    --transition-normal: 300ms ease;
+    --transition-slow: 600ms ease;
+    --transition-theme: 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Light Theme Variables */
+:root, [data-theme="light"] {
+    --bg-app: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-surface-hover: #F1F5F9;
+    --border-color: #E5E7EB;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    
+    /* Spacing helper variable shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.18);
+    --shadow-glass: 0 8px 32px rgba(31, 38, 135, 0.08);
+
+    /* Glassmorphism token */
+    --bg-glass: rgba(255, 255, 255, 0.7);
+    --border-glass: rgba(255, 255, 255, 0.5);
+
+    /* Components variables */
+    --bg-sidebar: #FFFFFF;
+    --bg-navbar: rgba(255, 255, 255, 0.8);
+    --bg-footer: #FFFFFF;
+
+    /* Scrollbars */
+    --scrollbar-thumb: #CBD5E1;
+    --scrollbar-track: #F1F5F9;
+
+    /* Selection */
+    --selection-bg: rgba(37, 99, 235, 0.15);
+    --selection-color: #111827;
+    
+    /* Netra scan gradient */
+    --netra-scan-line: rgba(37, 99, 235, 0.5);
+    --netra-glow: 0 0 15px rgba(37, 99, 235, 0.3);
+}
+
+/* Dark Theme Variables */
+[data-theme="dark"] {
+    --bg-app: #081120;
+    --bg-surface: #111827;
+    --bg-surface-hover: #1F2937;
+    --border-color: #374151;
+    --text-primary: #F9FAFB;
+    --text-secondary: #D1D5DB;
+    --text-muted: #6B7280;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+    /* Glassmorphism token */
+    --bg-glass: rgba(17, 24, 39, 0.7);
+    --border-glass: rgba(255, 255, 255, 0.08);
+
+    /* Components variables */
+    --bg-sidebar: #0B1528;
+    --bg-navbar: rgba(8, 17, 32, 0.8);
+    --bg-footer: #0B1528;
+
+    /* Scrollbars */
+    --scrollbar-thumb: #2563EB;
+    --scrollbar-track: #0B1528;
+
+    /* Selection */
+    --selection-bg: rgba(37, 99, 235, 0.3);
+    --selection-color: #F9FAFB;
+
+    /* Netra scan gradient */
+    --netra-scan-line: rgba(124, 58, 237, 0.8);
+    --netra-glow: 0 0 25px rgba(37, 99, 235, 0.6);
+}

@@ -1,0 +1,73 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}System Health - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">System Health Telemetry</h1>
+        <p class="m-0 text-medium">Verify hardware CPU loads, active database size, local memory, and framework version states.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Control Panel</span>
+        </a>
+    </div>
+</div>
+
+<div class="grid-container mb-32 animate-fade-in">
+    <!-- Server Performance stats -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">Server Telemetry</h3>
+        <table class="table-custom">
+            <tbody>
+                <tr>
+                    <td class="text-bold">CPU Usage</td>
+                    <td>{{ health.cpu_usage }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Memory Load</td>
+                    <td>{{ health.memory_usage }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Disk Storage Remaining</td>
+                    <td>{{ health.storage_usage }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Local Server Time</td>
+                    <td>{{ health.server_time }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Software Stack & DB -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">Software Stack & Database</h3>
+        <table class="table-custom">
+            <tbody>
+                <tr>
+                    <td class="text-bold">Database Status</td>
+                    <td>
+                        <span class="badge badge-resolved">{{ health.db_status }}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-bold">SQLite DB File Size</td>
+                    <td>{{ health.db_size }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Python Engine Version</td>
+                    <td>{{ health.python_version }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Application Release</td>
+                    <td>v{{ health.app_version }} ({{ health.environment }})</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

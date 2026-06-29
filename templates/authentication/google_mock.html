@@ -1,0 +1,209 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Google Account Selection - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    .app-shell { display: block; }
+    .main-content { margin-left: 0 !important; padding: 0 !important; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #F1F5F9; }
+    .main-sidebar, .main-navbar, .main-footer { display: none !important; }
+    [data-theme="dark"] .main-content { background-color: #0F172A; }
+
+    .google-card {
+        max-width: 440px;
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        padding: 40px;
+        font-family: Roboto, Arial, sans-serif;
+        color: #1F2937;
+    }
+    [data-theme="dark"] .google-card {
+        background: #1E293B;
+        border-color: #334155;
+        color: #F3F4F6;
+    }
+
+    .google-logo {
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        letter-spacing: -0.5px;
+    }
+    .google-g { color: #4285F4; }
+    .google-o1 { color: #EA4335; }
+    .google-o2 { color: #FBBC05; }
+    .google-g2 { color: #4285F4; }
+    .google-l { color: #34A853; }
+    .google-e { color: #EA4335; }
+
+    .google-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    .google-title {
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    .google-subtitle {
+        font-size: 14px;
+        color: #4B5563;
+    }
+    [data-theme="dark"] .google-subtitle {
+        color: #9CA3AF;
+    }
+
+    .account-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .account-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid #E2E8F0;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+        background-color: transparent;
+        width: 100%;
+        text-align: left;
+    }
+    [data-theme="dark"] .account-item {
+        border-color: #334155;
+    }
+    .account-item:hover {
+        background-color: #F8FAFC;
+    }
+    [data-theme="dark"] .account-item:hover {
+        background-color: #334155;
+    }
+    .account-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #3B82F6;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+    }
+    .account-details {
+        flex-grow: 1;
+    }
+    .account-name {
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .account-email {
+        font-size: 12px;
+        color: #6B7280;
+    }
+    [data-theme="dark"] .account-email {
+        color: #9CA3AF;
+    }
+    .account-role {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        background-color: #E0F2FE;
+        color: #0369A1;
+    }
+    .role-authority {
+        background-color: #FEF3C7;
+        color: #B45309;
+    }
+    .role-admin {
+        background-color: #FEE2E2;
+        color: #B91C1C;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="google-card animate-fade-in">
+    <div class="google-logo">
+        <span class="google-g">G</span><span class="google-o1">o</span><span class="google-o2">o</span><span class="google-g2">g</span><span class="google-l">l</span><span class="google-e">e</span>
+    </div>
+    
+    <div class="google-header">
+        <h2 class="google-title">Choose an account</h2>
+        <p class="google-subtitle">to continue to <strong>NagarNetra Platform</strong></p>
+    </div>
+
+    <!-- Accounts Selector -->
+    <div class="account-list">
+        <!-- Ramesh Kumar (Citizen) -->
+        <a href="{% url 'authentication:google_callback' %}?email=ramesh.citizen@nagarnetra.gov&first_name=Ramesh&last_name=Kumar&role=Citizen" class="account-item">
+            <div class="account-avatar" style="background-color: #2563EB;">R</div>
+            <div class="account-details">
+                <div class="account-name">Ramesh Kumar</div>
+                <div class="account-email">ramesh.citizen@nagarnetra.gov</div>
+            </div>
+            <span class="account-role">Citizen</span>
+        </a>
+        
+        <!-- Alok Patnaik (Authority) -->
+        <a href="{% url 'authentication:google_callback' %}?email=alok.authority@nagarnetra.gov&first_name=Alok&last_name=Patnaik&role=Authority" class="account-item">
+            <div class="account-avatar" style="background-color: #D97706;">A</div>
+            <div class="account-details">
+                <div class="account-name">Alok Patnaik</div>
+                <div class="account-email">alok.authority@nagarnetra.gov</div>
+            </div>
+            <span class="account-role role-authority">Officer</span>
+        </a>
+
+        <!-- Sushree Mishra (Admin) -->
+        <a href="{% url 'authentication:google_callback' %}?email=sushree.admin@nagarnetra.gov&first_name=Sushree&last_name=Mishra&role=Admin" class="account-item">
+            <div class="account-avatar" style="background-color: #DC2626;">S</div>
+            <div class="account-details">
+                <div class="account-name">Sushree Mishra</div>
+                <div class="account-email">sushree.admin@nagarnetra.gov</div>
+            </div>
+            <span class="account-role role-admin">Admin</span>
+        </a>
+    </div>
+
+    <!-- Manual test credentials Form -->
+    <form method="GET" action="{% url 'authentication:google_callback' %}" style="border-top: 1px solid #E2E8F0; padding-top: 24px; margin-top: 20px;">
+        <h4 style="font-size: 13px; margin-bottom: 12px;">Use another mockup email:</h4>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <input type="email" name="email" class="form-control" placeholder="custom.email@gmail.com" required style="font-size: 13px; padding: 8px 12px;" />
+        </div>
+        <div class="row mb-12" style="margin-right: -6px; margin-left: -6px;">
+            <div class="col" style="padding-right: 6px; padding-left: 6px;">
+                <input type="text" name="first_name" class="form-control" placeholder="First Name" required style="font-size: 13px; padding: 8px 12px;" />
+            </div>
+            <div class="col" style="padding-right: 6px; padding-left: 6px;">
+                <input type="text" name="last_name" class="form-control" placeholder="Last Name" required style="font-size: 13px; padding: 8px 12px;" />
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+            <select name="role" class="form-control" style="font-size: 13px; padding: 8px 12px;">
+                <option value="Citizen">Citizen Role</option>
+                <option value="Authority">Authority Role</option>
+                <option value="Admin">Admin Role</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-sm">
+            <span>Simulate Custom Signup</span>
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #6B7280;">
+        <span>NagarNetra Google Sandbox Mode</span>
+    </div>
+</div>
+{% endblock %}

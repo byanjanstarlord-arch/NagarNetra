@@ -1,0 +1,272 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Authority Dashboard - NagarNetra{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .authority-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: var(--space-20);
+        margin-bottom: var(--space-32);
+    }
+    .auth-stat-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: var(--space-20);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        box-shadow: var(--shadow-sm);
+    }
+    .auth-stat-val {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+    .auth-stat-lbl {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .grid-split {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: var(--space-28);
+        margin-bottom: var(--space-32);
+    }
+    #authority-map {
+        height: 380px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+    }
+    @media (max-width: 992px) {
+        .grid-split {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in" style="flex-wrap: wrap; gap: 12px;">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Municipal Command Center</h1>
+        <p class="m-0 text-medium">
+            Assigned Ward Office: <strong>{{ department.name|default:"General Administration" }}</strong>
+        </p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'authority:analytics' %}" class="btn btn-outline">
+            <i data-lucide="bar-chart-2"></i>
+            <span>Department Analytics</span>
+        </a>
+    </div>
+</div>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="messages-container mb-24 animate-fade-in">
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} animate-fade-in" style="padding: 12px var(--space-16); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid var(--border-color); background-color: var(--bg-surface-hover);">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Stats aggregates -->
+<div class="authority-stats-grid animate-fade-in">
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Total Assigned Case files</span>
+        <div class="auth-stat-val text-primary-color">{{ stats.total_reports }}</div>
+    </div>
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Active Open Issues</span>
+        <div class="auth-stat-val text-warning-color">{{ stats.open_issues }}</div>
+    </div>
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Critical Risk Tasks</span>
+        <div class="auth-stat-val text-danger-color">{{ stats.critical_issues }}</div>
+    </div>
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Resolved Today</span>
+        <div class="auth-stat-val text-success-color">{{ stats.resolved_today }}</div>
+    </div>
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Avg Resolution time</span>
+        <div class="auth-stat-val" style="color: var(--color-purple);">{{ stats.avg_resolution_hours }}h</div>
+    </div>
+    <div class="auth-stat-card">
+        <span class="auth-stat-lbl">Efficiency Rate</span>
+        <div class="auth-stat-val" style="color: var(--color-info);">{{ stats.efficiency }}%</div>
+    </div>
+</div>
+
+<!-- Map and Priority Queue -->
+<div class="grid-split animate-fade-in">
+    <!-- Priority Queue Table -->
+    <div class="card" style="display: flex; flex-direction: column;">
+        <h3 class="mb-20">Priority Dispatch Queue</h3>
+        
+        {% if priority_queue %}
+            <div class="table-responsive" style="flex-grow: 1;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Title</th>
+                            <th>Severity</th>
+                            <th>Priority</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in priority_queue %}
+                            <tr>
+                                <td class="text-bold">{{ issue.issue_number }}</td>
+                                <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ issue.title }}</td>
+                                <td class="text-bold">
+                                    {% if issue.severity >= 8.0 %}
+                                        <span class="text-danger-color">{{ issue.severity }}/10</span>
+                                    {% elif issue.severity >= 5.0 %}
+                                        <span class="text-warning-color">{{ issue.severity }}/10</span>
+                                    {% else %}
+                                        <span class="text-success-color">{{ issue.severity }}/10</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if issue.priority == 'Critical' %}
+                                        <span class="badge badge-critical">{{ issue.priority }}</span>
+                                    {% elif issue.priority == 'High' %}
+                                        <span class="badge badge-open">{{ issue.priority }}</span>
+                                    {% else %}
+                                        <span class="badge badge-progress">{{ issue.priority }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ issue.reported_at|date:"M d, H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'authority:issue_details' issue_id=issue.id %}" class="btn btn-outline btn-sm">Dispatch</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 48px 0;">
+                <p class="text-secondary m-0">No active reports in queue. Department clean!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Map Canvas -->
+    <div class="card" style="padding: var(--space-20);">
+        <h3 class="mb-16">Active Incidents Hotspots Map</h3>
+        <div id="authority-map"></div>
+    </div>
+</div>
+
+<!-- All Issues List -->
+<div class="card animate-fade-in mb-32">
+    <h3 class="mb-20">All Department Records</h3>
+    
+    {% if issues %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Severity</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned Officer</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                        <tr>
+                            <td class="text-bold">{{ issue.issue_number }}</td>
+                            <td class="text-medium text-primary-color">{{ issue.category }}</td>
+                            <td>{{ issue.title }}</td>
+                            <td class="text-bold">{{ issue.severity }}/10</td>
+                            <td>{{ issue.priority }}</td>
+                            <td>
+                                {% if issue.status == 'Resolved' %}
+                                    <span class="badge badge-resolved">{{ issue.status }}</span>
+                                {% elif issue.status == 'In Progress' %}
+                                    <span class="badge badge-progress">{{ issue.status }}</span>
+                                {% else %}
+                                    <span class="badge badge-open">{{ issue.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-medium">
+                                {{ issue.assigned_officer.first_name|default:"Unassigned" }}
+                            </td>
+                            <td>
+                                <a href="{% url 'authority:issue_details' issue_id=issue.id %}" class="btn btn-outline btn-sm">View Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary m-0 text-center py-24">No municipal issues assigned to this department.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet.js CDN -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Default coordinates Bhubaneswar
+        const map = L.map('authority-map').setView([20.2961, 85.8245], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        const markers = [
+            {% for issue in issues %}
+                {
+                    ticket: "{{ issue.issue_number }}",
+                    title: "{{ issue.title|escapejs }}",
+                    lat: parseFloat("{{ issue.location.latitude }}"),
+                    lng: parseFloat("{{ issue.location.longitude }}"),
+                    status: "{{ issue.status }}",
+                    id: "{{ issue.id }}"
+                },
+            {% endfor %}
+        ];
+
+
+        // Parse and plot markers
+        markers.forEach(m => {
+            const marker = L.marker([m.lat, m.lng]).addTo(map);
+            marker.bindPopup(`
+                <div style="font-family:var(--font-primary); font-size:12px;">
+                    <div style="font-weight:700; color:var(--color-primary);">${m.ticket}</div>
+                    <div style="font-weight:700; margin-bottom:4px;">${m.title}</div>
+                    <a href="/authority/issue/${m.id}/" style="color:var(--color-primary); text-decoration:none; font-weight:700;">View File &rarr;</a>
+                </div>
+            `);
+        });
+
+        if (markers.length > 0) {
+            const group = new L.featureGroup(markers.map(m => L.marker([m.lat, m.lng])));
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    });
+</script>
+{% endblock %}

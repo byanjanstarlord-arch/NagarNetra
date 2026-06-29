@@ -1,0 +1,82 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My Reports - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">My Reports</h1>
+        <p class="m-0 text-medium">Review and track status for all your submitted municipal issues.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'issues:report_issue' %}" class="btn btn-primary">
+            <i data-lucide="plus-circle"></i>
+            <span>Report New Issue</span>
+        </a>
+    </div>
+</div>
+
+<div class="card animate-fade-in">
+    {% if reports %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Reported Date</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                        <tr>
+                            <td class="text-bold">{{ report.issue_number }}</td>
+                            <td class="text-medium text-primary-color">{{ report.category }}</td>
+                            <td>{{ report.title }}</td>
+                            <td>{{ report.reported_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if report.severity >= 8.0 %}
+                                    <span class="text-bold text-danger-color">{{ report.severity }}/10</span>
+                                {% elif report.severity >= 5.0 %}
+                                    <span class="text-bold text-warning-color">{{ report.severity }}/10</span>
+                                {% else %}
+                                    <span class="text-bold text-success-color">{{ report.severity }}/10</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.status == 'Resolved' %}
+                                    <span class="badge badge-resolved">{{ report.status }}</span>
+                                {% elif report.status == 'In Progress' %}
+                                    <span class="badge badge-progress">{{ report.status }}</span>
+                                {% elif report.status == 'Rejected' %}
+                                    <span class="badge badge-critical" style="background-color: rgba(239, 68, 68, 0.1); color: #EF4444;">{{ report.status }}</span>
+                                {% else %}
+                                    <span class="badge badge-open">{{ report.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'issues:issue_details' issue_id=report.id %}" class="btn btn-outline btn-sm">
+                                    <i data-lucide="eye"></i>
+                                    <span>View Details</span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: var(--space-64) 0;">
+            <div class="text-muted mb-16" style="font-size: 64px;"><i data-lucide="file-warning"></i></div>
+            <h3>No reports found</h3>
+            <p class="text-sm text-secondary mb-24" style="max-width: 400px; margin-left: auto; margin-right: auto;">You haven't submitted any civic complaints yet. If you spot a pothole, leak, or broken streetlight, snap and report it!</p>
+            <a href="{% url 'issues:report_issue' %}" class="btn btn-primary">Report New Issue</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

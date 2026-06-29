@@ -1,0 +1,17 @@
+{% extends 'base/base.html' %}
+{% block title %}Server Error - NagarNetra{% endblock %}
+
+{% block content %}
+<div style="min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-48) 0;">
+    <svg viewBox="0 0 24 24" width="80" height="80" style="color: var(--color-warning); margin-bottom: var(--space-24);" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+    
+    <h1 class="display-lg text-gradient mb-16">Server Error (500)</h1>
+    <p class="text-medium text-secondary mb-32" style="max-width: 480px; margin-left: auto; margin-right: auto;">Something went wrong on our server. We have recorded this event and our engineering team is investigating. Please try again later.</p>
+    
+    <a href="/" class="btn btn-primary">Return to Safety</a>
+</div>
+{% endblock %}

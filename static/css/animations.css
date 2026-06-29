@@ -1,0 +1,141 @@
+/* NagarNetra - Micro-Animations & Transitions */
+
+@keyframes pulse-ring {
+    0% { transform: scale(0.95); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.5; }
+    100% { transform: scale(0.95); opacity: 1; }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes eye-scan {
+    0% { transform: translateY(-5px); }
+    50% { transform: translateY(35px); }
+    100% { transform: translateY(-5px); }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Micro-Animation Classes */
+.animate-spin-custom {
+    animation: spin 1s linear infinite;
+}
+
+.animate-pulse-custom {
+    animation: pulse-ring 2s infinite ease-in-out;
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Hover effects defined in SDS-002 */
+.hover-lift {
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.hover-scale {
+    transition: transform var(--transition-fast);
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+}
+
+.hover-rotate {
+    transition: transform var(--transition-normal);
+}
+
+.hover-rotate:hover {
+    transform: rotate(5deg);
+}
+
+/* Eye toggle scan animation elements */
+.netra-scan-line {
+    position: absolute;
+    height: 3px;
+    background: #00F0FF;
+    width: 100%;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 10px #00F0FF, 0 0 20px #00F0FF;
+}
+
+.scanning .netra-scan-line {
+    opacity: 1;
+    animation: eye-scan 1.2s infinite linear;
+}
+
+/* Netra Eye Toggle Button Styles */
+.netra-eye-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    transition: transform var(--transition-fast);
+}
+
+.netra-eye-btn:hover {
+    transform: scale(1.08);
+}
+
+.netra-eye-wrapper {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color var(--transition-normal),
+                background-color var(--transition-normal),
+                box-shadow var(--transition-normal);
+}
+
+.netra-eye-btn:hover .netra-eye-wrapper {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 15px rgba(37, 99, 235, 0.25);
+}
+
+.netra-eye-svg {
+    color: var(--color-primary);
+    transition: color var(--transition-normal);
+}
+
+[data-theme="dark"] .netra-eye-svg {
+    color: #7C3AED; /* Purple Accent in Dark Mode */
+}
+
+/* Internal parts transition handles */
+.eye-lid {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.3s ease;
+}
+
+.eye-iris, .eye-pupil, .eye-node, .eye-node-line {
+    transform-origin: 50px 50px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+

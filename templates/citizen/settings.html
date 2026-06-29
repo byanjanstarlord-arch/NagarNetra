@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Settings - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Account Settings</h1>
+        <p class="m-0 text-medium">Configure your theme preferences, notification channels, and account security credentials.</p>
+    </div>
+</div>
+
+<div class="grid-container mb-32 animate-fade-in">
+    <!-- UI preferences -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">Preferences Configuration</h3>
+        
+        <div class="form-group mb-24">
+            <label class="form-label" style="display: block; margin-bottom: 8px;">Interface Color Mode</label>
+            <div style="display: flex; gap: var(--space-12);">
+                <button type="button" class="btn btn-outline" onclick="applyTheme('light')" style="flex: 1;">
+                    <i data-lucide="sun"></i>
+                    <span>Light Mode</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="applyTheme('dark')" style="flex: 1;">
+                    <i data-lucide="moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group mb-24">
+            <label class="form-label" for="pref-language">System Language</label>
+            <select id="pref-language" class="form-control" onchange="showToast('Language updated.', 'success');">
+                <option value="en" selected>English (EN)</option>
+                <option value="or">Odia (OR)</option>
+                <option value="hi">Hindi (HI)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Alert settings -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">Alert & Communication Channels</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: var(--space-16);">
+            <label class="switch-wrapper">
+                <input type="checkbox" class="switch-input" checked onchange="showToast('Email alerts preference saved.', 'info');" />
+                <span class="switch-slider"></span>
+                <span class="form-label m-0">Send Email status updates</span>
+            </label>
+
+            <label class="switch-wrapper">
+                <input type="checkbox" class="switch-input" checked onchange="showToast('SMS alerts preference saved.', 'info');" />
+                <span class="switch-slider"></span>
+                <span class="form-label m-0">Send SMS text notifications</span>
+            </label>
+
+            <label class="switch-wrapper">
+                <input type="checkbox" class="switch-input" onchange="showToast('Nearby reports alerts enabled.', 'info');" />
+                <span class="switch-slider"></span>
+                <span class="form-label m-0">Notify me of nearby active reports (500m radius)</span>
+            </label>
+        </div>
+        
+        <div style="border-top: 1px solid var(--border-color); padding-top: var(--space-24); margin-top: var(--space-32);">
+            <button class="btn btn-primary w-full" onclick="showToast('All settings preferences saved successfully!', 'success');">
+                <span>Save All Settings</span>
+                <i data-lucide="save"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

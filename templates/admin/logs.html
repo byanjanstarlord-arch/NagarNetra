@@ -1,0 +1,61 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}System Audit Logs - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">System Audit Logs</h1>
+        <p class="m-0 text-medium">Track administrative actions, user changes, and settings revisions for compliance audits.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Control Panel</span>
+        </a>
+    </div>
+</div>
+
+<div class="card animate-fade-in mb-32">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+        <h3 class="m-0">Audit Logs Registry</h3>
+        <span class="text-xs text-secondary">Showing last 50 logs</span>
+    </div>
+
+    {% if logs %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Administrator</th>
+                        <th>Module</th>
+                        <th>Action Logged</th>
+                        <th>Target ID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+                            <td class="text-bold">{{ log.admin.username }}</td>
+                            <td class="text-medium text-primary-color">{{ log.module }}</td>
+                            <td>{{ log.action }}</td>
+                            <td class="text-xs text-muted">{{ log.target_id|default:"-" }}</td>
+                            <td>
+                                <span class="badge badge-resolved">{{ log.status }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: var(--space-48) 0;">
+            <p class="text-secondary m-0">No administrative logs recorded yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

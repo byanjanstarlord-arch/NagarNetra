@@ -1,0 +1,237 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Nearby Issues - NagarNetra{% endblock %}
+
+{% block styles %}
+<!-- Leaflet.js for interactive mapping without API keys requirements -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .map-split-container {
+        display: grid;
+        grid-template-columns: 1.7fr 0.8fr;
+        gap: var(--space-24);
+        height: calc(100vh - 200px);
+        min-height: 500px;
+    }
+    .map-canvas-wrapper {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+        height: 100%;
+        position: relative;
+    }
+    #nearby-map {
+        width: 100%;
+        height: 100%;
+    }
+    .map-list-sidebar {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-20);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        overflow-y: auto;
+        height: 100%;
+    }
+    .map-list-header {
+        font-size: 16px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: var(--space-12);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .map-issue-card {
+        padding: var(--space-12);
+        background-color: var(--bg-surface-hover);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .map-issue-card:hover {
+        border-color: var(--color-primary);
+        transform: translateX(4px);
+    }
+    @media (max-width: 768px) {
+        .map-split-container {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+        .map-canvas-wrapper {
+            height: 350px;
+        }
+        .map-list-sidebar {
+            height: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Nearby Issues</h1>
+        <p class="m-0 text-medium">Track and monitor municipal complaints reported in your municipal vicinity.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'issues:report_issue' %}" class="btn btn-primary">
+            <i data-lucide="plus-circle"></i>
+            <span>Report New Issue</span>
+        </a>
+    </div>
+</div>
+
+<div class="map-split-container mb-32 animate-fade-in">
+    <!-- Map Frame -->
+    <div class="map-canvas-wrapper">
+        <div id="nearby-map"></div>
+    </div>
+
+    <!-- Right Side Issues List -->
+    <div class="map-list-sidebar">
+        <div class="map-list-header">
+            <span>Local Open Reports</span>
+            <span class="badge badge-open" id="count-badge">0 reports</span>
+        </div>
+        
+        <div id="issues-cards-list" style="display: flex; flex-direction: column; gap: var(--space-12);">
+            <!-- Dynamic elements loaded via map javascript -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet.js CDN -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Bhubaneswar coordinate defaults
+        const defaultLat = 20.2961;
+        const defaultLng = 85.8245;
+
+        // Initialize Map
+        const map = L.map('nearby-map').setView([defaultLat, defaultLng], 14);
+
+        // Add OpenStreetMap tile layers (respect dark mode if possible)
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const mapStyle = isDark 
+            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' 
+            : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            
+        const tileLayer = L.tileLayer(mapStyle, {
+            maxZoom: 19,
+            attribution: '&copy; CartoDB &copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Update map styling on theme change
+        document.addEventListener("themeChanged", (e) => {
+            const nextTheme = e.detail.theme;
+            tileLayer.setUrl(nextTheme === 'dark' 
+                ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+            );
+        });
+
+        // Parse Django context issues or load beautiful demo markers
+        const issues = [
+            {% for issue in issues %}
+            {
+                id: "{{ issue.id }}",
+                ticket: "{{ issue.issue_number }}",
+                title: "{{ issue.title|escapejs }}",
+                category: "{{ issue.category }}",
+                status: "{{ issue.status }}",
+                lat: parseFloat("{{ issue.location.latitude }}"),
+                lng: parseFloat("{{ issue.location.longitude }}"),
+                address: "{{ issue.location.formatted_address|escapejs }}"
+            },
+            {% empty %}
+            // Beautiful mockup locations around Saheed Nagar, Bhubaneswar for testing preview
+            {
+                id: "mock-1",
+                ticket: "NN-2026-001024",
+                title: "Overflowing Garbage Heap near Market",
+                category: "Garbage",
+                status: "Submitted",
+                lat: 20.2985,
+                lng: 85.8320,
+                address: "Unit-9 Market Area, Saheed Nagar, Bhubaneswar"
+            },
+            {
+                id: "mock-2",
+                ticket: "NN-2026-001025",
+                title: "Deep Pothole on Secondary Road",
+                category: "Road Damage",
+                status: "In Progress",
+                lat: 20.2940,
+                lng: 85.8210,
+                address: "Maharishi College Road, Saheed Nagar, Bhubaneswar"
+            },
+            {
+                id: "mock-3",
+                ticket: "NN-2026-001026",
+                title: "Broken Streetlight Dark Corner",
+                category: "Street Light",
+                status: "Submitted",
+                lat: 20.2912,
+                lng: 85.8305,
+                address: "Plot 45, Saheed Nagar, Bhubaneswar"
+            }
+            {% endfor %}
+        ];
+
+        // Populate pins & cards list
+        const cardsList = document.getElementById("issues-cards-list");
+        const countBadge = document.getElementById("count-badge");
+        countBadge.innerText = `${issues.length} active reports`;
+
+        issues.forEach(issue => {
+            // 1. Add Leaflet Marker
+            const marker = L.marker([issue.lat, issue.lng]).addTo(map);
+            
+            // Build popup HTML
+            const popupHtml = `
+                <div style="font-family: var(--font-primary); font-size:12px;">
+                    <div style="font-weight:700; color:var(--color-primary); margin-bottom:4px;">${issue.ticket}</div>
+                    <div style="font-weight:700; margin-bottom:2px;">${issue.title}</div>
+                    <div style="color:var(--text-secondary); margin-bottom:8px;">${issue.address}</div>
+                    <a href="/issues/report/details/${issue.id}/" style="display:inline-block; font-weight:700; color:var(--color-primary); text-decoration:none;">View Case Details &rarr;</a>
+                </div>
+            `;
+            marker.bindPopup(popupHtml);
+
+            // 2. Add Sidebar List Card
+            const card = document.createElement("div");
+            card.className = "map-issue-card";
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span class="text-xs text-bold text-muted">${issue.ticket}</span>
+                    <span class="badge badge-open text-xs" style="padding:2px 6px;">${issue.status}</span>
+                </div>
+                <h4 style="font-size:13px; font-weight:700; margin-bottom:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${issue.title}</h4>
+                <p class="text-xs text-secondary m-0">${issue.category}</p>
+            `;
+            
+            card.addEventListener("click", () => {
+                map.setView([issue.lat, issue.lng], 16);
+                marker.openPopup();
+            });
+
+            cardsList.appendChild(card);
+        });
+
+        // Set view bounding to fit all markers if present
+        if (issues.length > 0) {
+            const group = new L.featureGroup(issues.map(i => L.marker([i.lat, i.lng])));
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    });
+</script>
+{% endblock %}

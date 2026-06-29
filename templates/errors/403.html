@@ -1,0 +1,17 @@
+{% extends 'base/base.html' %}
+{% block title %}Access Forbidden - NagarNetra{% endblock %}
+
+{% block content %}
+<div style="min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-48) 0;">
+    <svg viewBox="0 0 24 24" width="80" height="80" style="color: var(--color-danger); margin-bottom: var(--space-24);" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" />
+        <path d="M12 9V13" />
+        <path d="M12 17H12.01" />
+    </svg>
+    
+    <h1 class="display-lg text-gradient mb-16">Access Forbidden (403)</h1>
+    <p class="text-medium text-secondary mb-32" style="max-width: 480px; margin-left: auto; margin-right: auto;">You do not have the required administrative permissions to access this command page. Please request credential escalation or return to safety.</p>
+    
+    <a href="/" class="btn btn-primary">Return to Safety</a>
+</div>
+{% endblock %}

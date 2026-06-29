@@ -1,0 +1,8 @@
+Validate if the uploaded image represents a real civic/municipal issue (e.g., potholes, broken streetlight, garbage dump, water leak, damaged property).
+Reject blank, corrupted, NSFW, or non-civic images.
+
+Return ONLY a valid JSON object matching the following structure without markdown syntax or code block wrappers:
+{{
+  "valid": true,
+  "reason": "..."
+}}

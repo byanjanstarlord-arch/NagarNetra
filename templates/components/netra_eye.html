@@ -1,0 +1,32 @@
+<!-- NagarNetra - Netra Eye Theme Switcher Component -->
+<button class="netra-eye-btn" id="theme-toggle-btn" aria-label="Toggle Theme Mode">
+    <div class="netra-eye-wrapper">
+        <div class="netra-scan-line"></div>
+        <svg class="netra-eye-svg" viewBox="0 0 100 100" width="44" height="44">
+            <!-- Neural network connections (dashed lines) -->
+            <line class="eye-node-line" x1="50" y1="50" x2="20" y2="20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.4" />
+            <line class="eye-node-line" x1="50" y1="50" x2="80" y2="20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.4" />
+            <line class="eye-node-line" x1="50" y1="50" x2="20" y2="80" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.4" />
+            <line class="eye-node-line" x1="50" y1="50" x2="80" y2="80" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.4" />
+            
+            <!-- Neural network node circles -->
+            <circle class="eye-node" cx="20" cy="20" r="3" fill="currentColor" opacity="0.8" />
+            <circle class="eye-node" cx="80" cy="20" r="3" fill="currentColor" opacity="0.8" />
+            <circle class="eye-node" cx="20" cy="80" r="3" fill="currentColor" opacity="0.8" />
+            <circle class="eye-node" cx="80" cy="80" r="3" fill="currentColor" opacity="0.8" />
+
+            <!-- Eyelids (Quadratic Beziers) -->
+            <path class="eye-lid lid-top" d="M10,50 Q50,20 90,50" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+            <path class="eye-lid lid-bottom" d="M10,50 Q50,80 90,50" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+            
+            <!-- Iris -->
+            <circle class="eye-iris" cx="50" cy="50" r="18" fill="none" stroke="currentColor" stroke-width="3" />
+            
+            <!-- Pupil -->
+            <circle class="eye-pupil" cx="50" cy="50" r="9" fill="currentColor" />
+            
+            <!-- Pupil Center Glow -->
+            <circle cx="48" cy="48" r="2.5" fill="#FFFFFF" opacity="0.9" />
+        </svg>
+    </div>
+</button>

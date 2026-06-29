@@ -1,0 +1,148 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Manage Users - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">User Account Management</h1>
+        <p class="m-0 text-medium">Suspend accounts, reset user credentials, and assign citizen profiles to Municipal Officer roles.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Control Panel</span>
+        </a>
+    </div>
+</div>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="messages-container mb-24 animate-fade-in">
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} animate-fade-in" style="padding: 12px var(--space-16); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid var(--border-color); background-color: var(--bg-surface-hover);">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Users Table List -->
+<div class="card animate-fade-in mb-32">
+    {% if users %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Joined Date</th>
+                        <th>Action Tools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td class="text-bold">{{ u.username }}</td>
+                            <td>{{ u.first_name }} {{ u.last_name }}</td>
+                            <td class="text-medium text-primary-color">{{ u.profile.role }}</td>
+                            <td>{{ u.profile.department.name|default:"-" }}</td>
+                            <td>
+                                {% if u.is_active %}
+                                    <span class="badge badge-resolved">Active</span>
+                                {% else %}
+                                    <span class="badge badge-critical" style="background-color: rgba(239, 68, 68, 0.1); color: #EF4444;">Suspended</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                <div style="display: flex; gap: var(--space-8); flex-wrap: wrap;">
+                                    <!-- Edit Role Modal Trigger -->
+                                    <button class="btn btn-outline btn-sm" onclick="openRoleModal('{{ u.id }}', '{{ u.profile.role }}', '{{ u.profile.department.id|default:'' }}')">
+                                        Edit Role
+                                    </button>
+
+                                    <!-- Suspend / Activate Toggle -->
+                                    <form method="POST" action="{% url 'admin_panel:users' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle_active" />
+                                        <input type="hidden" name="user_id" value="{{ u.id }}" />
+                                        {% if u.is_active %}
+                                            <input type="hidden" name="is_active" value="false" />
+                                            <button type="submit" class="btn btn-sm" style="background-color: rgba(239, 68, 68, 0.08); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.2);">Suspend</button>
+                                        {% else %}
+                                            <input type="hidden" name="is_active" value="true" />
+                                            <button type="submit" class="btn btn-sm btn-outline" style="color: var(--color-success); border-color: var(--color-success);">Activate</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary m-0">No users found.</p>
+    {% endif %}
+</div>
+
+<!-- Simple Role Update Modal -->
+<div id="role-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 24px;">
+    <div class="card" style="width: 100%; max-width: 420px; background-color: var(--bg-surface); padding: var(--space-32);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+            <h3 class="m-0">Update User Role</h3>
+            <button onclick="closeRoleModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        
+        <form method="POST" action="{% url 'admin_panel:users' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_role" />
+            <input type="hidden" name="user_id" id="modal-user-id" value="" />
+
+            <div class="form-group mb-16">
+                <label class="form-label" for="modal-role-select">Select User Role</label>
+                <select name="role" id="modal-role-select" class="form-control" required>
+                    <option value="Citizen">Citizen</option>
+                    <option value="Officer">Officer</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+
+            <div class="form-group mb-24">
+                <label class="form-label" for="modal-dept-select">Assign Department (Officer only)</label>
+                <select name="department_id" id="modal-dept-select" class="form-control">
+                    <option value="">None / Citizen Account</option>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; gap: var(--space-12);">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                <button type="button" class="btn btn-outline" onclick="closeRoleModal()" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openRoleModal(userId, currentRole, currentDeptId) {
+        document.getElementById("modal-user-id").value = userId;
+        document.getElementById("modal-role-select").value = currentRole;
+        document.getElementById("modal-dept-select").value = currentDeptId;
+        document.getElementById("role-modal").style.display = "flex";
+    }
+
+    function closeRoleModal() {
+        document.getElementById("role-modal").style.display = "none";
+    }
+</script>
+{% endblock %}

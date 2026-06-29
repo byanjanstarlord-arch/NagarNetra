@@ -1,0 +1,11 @@
+Determine the priority for the following civic issue:
+Category: {category}
+Description: {description}
+Severity: {severity}
+
+Allowed values: Critical, High, Medium, Low.
+
+Return ONLY a valid JSON object matching the following structure without markdown syntax or code block wrappers:
+{{
+  "priority": "..."
+}}

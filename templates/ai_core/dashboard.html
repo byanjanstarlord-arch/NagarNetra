@@ -1,0 +1,199 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}AI Orchestration Dashboard - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    .ai-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: var(--space-24);
+        margin-bottom: var(--space-32);
+    }
+    .provider-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        position: relative;
+        overflow: hidden;
+    }
+    .provider-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--color-primary);
+    }
+    .provider-card.gemini::before {
+        background: linear-gradient(90deg, #1E3A8A, #3B82F6);
+    }
+    .provider-card.openrouter::before {
+        background: linear-gradient(90deg, #7C3AED, #EC4899);
+    }
+    .provider-card.groq::before {
+        background: linear-gradient(90deg, #F59E0B, #EF4444);
+    }
+    .provider-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .provider-name {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+    }
+    .provider-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-12);
+        font-size: 13px;
+    }
+    .provider-stat-item {
+        background-color: var(--bg-surface-hover);
+        padding: var(--space-12);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+    }
+    .stat-label {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+    .stat-value {
+        font-size: 16px;
+        font-weight: 800;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in" style="flex-wrap: wrap; gap: 16px;">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">AI Orchestration Core</h1>
+        <p class="m-0 text-medium">Monitor active providers, check latency trends, run health validations, and view log execution parameters.</p>
+    </div>
+    <div class="header-action-area">
+        <form method="POST" action="{% url 'ai_core:trigger_health_checks' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                <i data-lucide="activity"></i>
+                <span>Run Health Checks</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="messages-container mb-24 animate-fade-in">
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} animate-fade-in" style="padding: 12px var(--space-16); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid var(--border-color); background-color: var(--bg-surface-hover);">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Providers Grid -->
+<div class="ai-grid animate-fade-in">
+    {% for prov in providers %}
+        <div class="provider-card {% if prov.name == 'Gemini' %}gemini{% elif prov.name == 'OpenRouter' %}openrouter{% else %}groq{% endif %}">
+            <div class="provider-header">
+                <div>
+                    <h3 class="provider-name">{{ prov.name }}</h3>
+                    <span class="text-xs text-secondary">{{ prov.model_name }}</span>
+                </div>
+                
+                {% if prov.health_status == 'Healthy' %}
+                    <span class="badge badge-resolved">Healthy</span>
+                {% else %}
+                    <span class="badge badge-critical" style="background-color: rgba(239, 68, 68, 0.1); color: #EF4444;">{{ prov.health_status }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="provider-stats-grid">
+                <div class="provider-stat-item">
+                    <div class="stat-label">Priority</div>
+                    <div class="stat-value">Rank {{ prov.priority }}</div>
+                </div>
+                <div class="provider-stat-item">
+                    <div class="stat-label">Avg Latency</div>
+                    <div class="stat-value">{{ prov.average_latency }}s</div>
+                </div>
+                <div class="provider-stat-item">
+                    <div class="stat-label">Usage Count</div>
+                    <div class="stat-value">{{ prov.daily_usage_count }}</div>
+                </div>
+                <div class="provider-stat-item">
+                    <div class="stat-label">Failures</div>
+                    <div class="stat-value text-danger-color">{{ prov.daily_failure_count }}</div>
+                </div>
+            </div>
+            
+            <div style="font-size: 12px; display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: var(--space-12); color: var(--text-secondary);">
+                <span>Status: <strong>{% if prov.enabled %}Enabled{% else %}Disabled{% endif %}</strong></span>
+                <span>Last Scan: <strong>{{ prov.updated_at|date:"H:i:s" }}</strong></span>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Logs Table -->
+<div class="card animate-fade-in mb-32">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+        <h3 class="m-0">AI Execution Request Logs</h3>
+        <span class="text-xs text-secondary">Showing last 30 requests</span>
+    </div>
+    
+    {% if logs %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Task Type</th>
+                        <th>Provider</th>
+                        <th>Model Used</th>
+                        <th>Latency</th>
+                        <th>Retry Attempt</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"M d, H:i:s" }}</td>
+                            <td class="text-medium">{{ log.task_type }}</td>
+                            <td class="text-bold">{{ log.provider|default:"-" }}</td>
+                            <td class="text-xs">{{ log.model_name|default:"-" }}</td>
+                            <td>{{ log.latency }}s</td>
+                            <td>{{ log.retry_count }}</td>
+                            <td>
+                                {% if log.status == 'Success' %}
+                                    <span class="badge badge-resolved">Success</span>
+                                {% else %}
+                                    <span class="badge badge-critical" style="background-color: rgba(239, 68, 68, 0.1); color: #EF4444;" title="{{ log.error_message }}">Failed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: var(--space-32) 0;">
+            <p class="text-secondary m-0">No AI requests logged yet. Submit a new report to trigger vision processing!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

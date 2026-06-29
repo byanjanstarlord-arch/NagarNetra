@@ -1,0 +1,213 @@
+/* NagarNetra - Authentication Screen Layout */
+
+.auth-split-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100vw;
+    background-color: var(--bg-app);
+}
+
+/* Left Side Branding Visuals */
+.auth-visual-side {
+    flex: 1.2;
+    background: linear-gradient(135deg, rgba(8, 17, 32, 0.95), rgba(15, 23, 42, 0.9)), 
+                url('/static/images/city-wireframe.png') center/cover no-repeat;
+    padding: var(--space-48) var(--space-64);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="light"] .auth-visual-side {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.95), rgba(124, 58, 237, 0.9)), 
+                url('/static/images/city-wireframe.png') center/cover no-repeat;
+}
+
+.auth-visual-side::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 70% 30%, rgba(6, 182, 212, 0.15), transparent 60%);
+    pointer-events: none;
+}
+
+.auth-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.auth-visual-content {
+    max-width: 480px;
+    z-index: 10;
+}
+
+.auth-features-list {
+    margin-top: var(--space-40);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+}
+
+.auth-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+}
+
+.auth-feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.auth-feature-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.auth-feature-desc {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-visual-footer {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    z-index: 10;
+}
+
+/* Right Side Authentication Form */
+.auth-form-side {
+    flex: 0.8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-32);
+    position: relative;
+}
+
+.auth-card-wrapper {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card-header {
+    text-align: center;
+    margin-bottom: var(--space-32);
+}
+
+.auth-card-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: var(--space-8);
+}
+
+.auth-card-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* OAuth buttons */
+.btn-google {
+    width: 100%;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: var(--space-12);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-12);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-google:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--text-secondary);
+}
+
+.btn-google-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Form Divider */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: var(--space-24) 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.auth-divider::before, .auth-divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.auth-divider::before {
+    margin-right: var(--space-16);
+}
+
+.auth-divider::after {
+    margin-left: var(--space-16);
+}
+
+/* Extra Form Settings */
+.form-options-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-16);
+    margin-bottom: var(--space-24);
+}
+
+.auth-redirect-link {
+    text-align: center;
+    margin-top: var(--space-24);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Floating Eye position in Auth split screen */
+.auth-theme-toggle-pos {
+    position: absolute;
+    top: var(--space-32);
+    right: var(--space-32);
+}
+
+/* Responsive auth rules */
+@media (max-width: 992px) {
+    .auth-visual-side {
+        display: none;
+    }
+    .auth-form-side {
+        flex: 1;
+    }
+}

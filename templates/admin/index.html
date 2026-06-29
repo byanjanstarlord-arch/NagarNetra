@@ -1,0 +1,40 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Admin Dashboard - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Welcome, {{ request.user.first_name }}!</h1>
+        <p class="m-0 text-medium">System Administrator Platform Control Centre.</p>
+    </div>
+</div>
+
+<div class="col card mb-32 animate-fade-in hover-lift">
+    <h2>NagarNetra Admin Panel</h2>
+    <p>This is a placeholder for the Admin Dashboard which will be fully implemented in Phase 14. Your user profile details are displayed below for verification:</p>
+    
+    <div style="margin-top: 20px;">
+        <table class="table-custom" style="max-width: 500px;">
+            <tbody>
+                <tr>
+                    <td class="text-bold">Administrator Name</td>
+                    <td>{{ request.user.first_name }} {{ request.user.last_name }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Email</td>
+                    <td>{{ request.user.email }}</td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Role</td>
+                    <td><span class="badge badge-critical">{{ request.user.profile.role }}</span></td>
+                </tr>
+                <tr>
+                    <td class="text-bold">Theme Preference</td>
+                    <td><span class="badge badge-progress">{{ request.user.profile.theme }}</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

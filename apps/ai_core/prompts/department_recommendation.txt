@@ -1,0 +1,10 @@
+Recommend the responsible municipal department for the following civic issue:
+Category: {category}
+Description: {description}
+
+Allowed departments: Roads, Drainage, Water Supply, Traffic, Electricity, Sanitation, Public Works, Others.
+
+Return ONLY a valid JSON object matching the following structure without markdown syntax or code block wrappers:
+{{
+  "department": "..."
+}}

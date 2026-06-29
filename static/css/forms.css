@@ -1,0 +1,151 @@
+/* NagarNetra - Form Controls UI */
+
+.form-group {
+    margin-bottom: var(--space-24);
+}
+
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-8);
+}
+
+.form-label .required-indicator {
+    color: var(--color-danger);
+    margin-left: 2px;
+}
+
+.form-control {
+    width: 100%;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 500;
+    padding: var(--space-12) var(--space-16);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+.form-control:disabled {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+/* Custom Textarea */
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Custom Select */
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-16) center;
+    background-size: 16px;
+    padding-right: var(--space-40);
+}
+
+/* Toggle Switch */
+.switch-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    cursor: pointer;
+    user-select: none;
+}
+
+.switch-input {
+    display: none;
+}
+
+.switch-slider {
+    width: 44px;
+    height: 24px;
+    background-color: var(--border-color);
+    border-radius: var(--radius-pill);
+    position: relative;
+    transition: background-color var(--transition-fast);
+}
+
+.switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    top: 3px;
+    left: 3px;
+    transition: transform var(--transition-fast);
+}
+
+.switch-input:checked + .switch-slider {
+    background-color: var(--color-primary);
+}
+
+.switch-input:checked + .switch-slider::before {
+    transform: translateX(20px);
+}
+
+/* Drag and Drop File Upload Area */
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-surface);
+    padding: var(--space-40) var(--space-20);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--transition-fast),
+                background-color var(--transition-fast);
+}
+
+.upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--color-primary);
+    background-color: var(--bg-surface-hover);
+}
+
+.upload-zone-icon {
+    font-size: 32px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-12);
+}
+
+/* Validation states */
+.form-group.has-error .form-control {
+    border-color: var(--color-danger);
+}
+
+.form-group.has-error .form-control:focus {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+}
+
+.form-error-msg {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-danger);
+    margin-top: var(--space-8);
+}
+
+.form-helper-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: var(--space-8);
+}

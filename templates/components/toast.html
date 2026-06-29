@@ -1,0 +1,92 @@
+<!-- NagarNetra - Toast Notifications Container -->
+<div id="toast-container" class="toast-wrapper-container"></div>
+
+<style>
+.toast-wrapper-container {
+    position: fixed;
+    top: var(--space-24);
+    right: var(--space-24);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    pointer-events: none;
+    max-width: 360px;
+    width: 100%;
+}
+
+.toast-item {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-16) var(--space-20);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    color: var(--text-primary);
+    position: relative;
+    overflow: hidden;
+    animation: slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toast-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+/* Toast Color States */
+.toast-info::before { background-color: var(--color-primary); }
+.toast-success::before { background-color: var(--color-success); }
+.toast-warning::before { background-color: var(--color-warning); }
+.toast-error::before { background-color: var(--color-danger); }
+.toast-ai::before { background-color: var(--color-purple); }
+
+.toast-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.toast-info .toast-icon { color: var(--color-primary); }
+.toast-success .toast-icon { color: var(--color-success); }
+.toast-warning .toast-icon { color: var(--color-warning); }
+.toast-error .toast-icon { color: var(--color-danger); }
+.toast-ai .toast-icon { color: var(--color-purple); }
+
+.toast-content {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    flex-grow: 1;
+}
+
+.toast-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.toast-close-btn:hover {
+    color: var(--text-primary);
+}
+
+@keyframes slide-in {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+</style>

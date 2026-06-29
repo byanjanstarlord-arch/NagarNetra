@@ -1,0 +1,16 @@
+Compare the current issue with existing issues.
+Current issue details:
+Category: {category}
+Description: {description}
+Location: {location}
+
+Existing issues:
+{existing_issues}
+
+Determine if the current issue is a duplicate of any existing issues.
+Return ONLY a valid JSON object matching the following structure without markdown syntax or code block wrappers:
+{{
+  "duplicate": false,
+  "duplicate_issue": "...",
+  "confidence": 0
+}}

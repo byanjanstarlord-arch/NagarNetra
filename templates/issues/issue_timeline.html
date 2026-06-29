@@ -1,0 +1,100 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Timeline - {{ issue.issue_number }}{% endblock %}
+
+{% block styles %}
+<style>
+    .timeline-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-24);
+        position: relative;
+        padding-left: var(--space-24);
+        margin-top: var(--space-20);
+        max-width: 600px;
+        margin: 24px auto;
+    }
+    .timeline-vertical::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 5px;
+        bottom: 4px;
+        width: 2px;
+        background-color: var(--border-color);
+    }
+    .timeline-vertical-step {
+        position: relative;
+    }
+    .timeline-vertical-node {
+        position: absolute;
+        left: -24px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--bg-app);
+        border: 2px solid var(--border-color);
+        z-index: 5;
+    }
+    .timeline-vertical-step.active .timeline-vertical-node {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+    }
+    .timeline-vertical-step.resolved .timeline-vertical-node {
+        background-color: var(--color-success);
+        border-color: var(--color-success);
+        box-shadow: 0 0 0 4px rgba(16,185,129,0.15);
+    }
+    .timeline-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: var(--space-16);
+        box-shadow: var(--shadow-sm);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in" style="max-width: 600px; margin: 0 auto var(--space-32) auto;">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Case Timeline</h1>
+        <p class="m-0 text-medium">Detailed tracking history for ticket {{ issue.issue_number }}</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'issues:issue_details' issue_id=issue.id %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Case Details</span>
+        </a>
+    </div>
+</div>
+
+<div class="animate-fade-in">
+    {% if timeline %}
+        <div class="timeline-vertical">
+            {% for event in timeline %}
+                <div class="timeline-vertical-step {% if event.status == 'Resolved' or event.status == 'Closed' %}resolved{% else %}active{% endif %}">
+                    <div class="timeline-vertical-node"></div>
+                    <div class="timeline-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8);">
+                            <span class="text-bold text-primary-color" style="font-size: 15px;">{{ event.status }}</span>
+                            <span class="text-muted" style="font-size: 11px;">{{ event.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <p class="text-sm text-secondary m-0" style="line-height: 1.5;">{{ event.remarks }}</p>
+                        {% if event.updated_by %}
+                            <span class="text-muted" style="font-size: 10px; display: block; margin-top: 8px;">Actioned by: {{ event.updated_by.first_name|default:"System Admin" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 64px 0;">
+            <p class="text-secondary">No timeline history recorded.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

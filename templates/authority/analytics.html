@@ -1,0 +1,197 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Department Analytics - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-28);
+        margin-bottom: var(--space-32);
+    }
+    .chart-container-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        box-shadow: var(--shadow-sm);
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .chart-canvas-wrapper {
+        position: relative;
+        height: 250px;
+        width: 100%;
+        margin-top: var(--space-16);
+    }
+    @media (max-width: 992px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in" style="flex-wrap: wrap; gap: 12px;">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Department Analytics</h1>
+        <p class="m-0 text-medium">
+            Performance analytics, categories ingestion loads, and status metrics for <strong>{{ department.name|default:"General Administration" }}</strong>.
+        </p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'authority:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Command Center</span>
+        </a>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid animate-fade-in">
+    <!-- Category Doughnut -->
+    <div class="chart-container-card">
+        <h3 class="m-0">Incidents by Category</h3>
+        <div class="chart-canvas-wrapper">
+            <canvas id="category-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="chart-container-card">
+        <h3 class="m-0">Cases Status Breakdown</h3>
+        <div class="chart-canvas-wrapper">
+            <canvas id="status-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- Ingestion load Line -->
+    <div class="chart-container-card" style="grid-column: span 2;">
+        <h3 class="m-0">Monthly Ingestion Inflow Trends</h3>
+        <div class="chart-canvas-wrapper">
+            <canvas id="trends-chart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Parse database serialized JSON data
+        const analyticsData = {{ analytics_json|safe }};
+        
+        // Colors palette matching the design guidelines (clean dark-mode styling)
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const primaryColor = '#2563EB';
+        const purpleColor = '#7C3AED';
+        const warningColor = '#F59E0B';
+        const successColor = '#10B981';
+        const gridColor = isDark ? '#374151' : '#E5E7EB';
+        const textColor = isDark ? '#F9FAFB' : '#1F2937';
+
+        Chart.defaults.color = textColor;
+        Chart.defaults.borderColor = gridColor;
+
+        // 1. Category Chart (Doughnut)
+        const catLabels = analyticsData.categories.labels.length > 0 ? analyticsData.categories.labels : ['Road Damage', 'Garbage', 'Street Light'];
+        const catData = analyticsData.categories.data.length > 0 ? analyticsData.categories.data : [1, 2, 1];
+        
+        new Chart(document.getElementById('category-chart'), {
+            type: 'doughnut',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catData,
+                    backgroundColor: [primaryColor, purpleColor, warningColor, successColor, '#06B6D4', '#EC4899', '#3B82F6'],
+                    borderWidth: 1,
+                    borderColor: isDark ? '#1F2937' : '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // 2. Status Chart (Bar)
+        const statusLabels = analyticsData.statuses.labels.length > 0 ? analyticsData.statuses.labels : ['Submitted', 'In Progress', 'Resolved'];
+        const statusData = analyticsData.statuses.data.length > 0 ? analyticsData.statuses.data : [2, 1, 1];
+
+        new Chart(document.getElementById('status-chart'), {
+            type: 'bar',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    label: 'Active Count',
+                    data: statusData,
+                    backgroundColor: [purpleColor, warningColor, successColor, primaryColor],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // 3. Trends Chart (Line)
+        const trendLabels = analyticsData.trends.labels.length > 0 ? analyticsData.trends.labels : ['2026-04', '2026-05', '2026-06'];
+        const trendData = analyticsData.trends.data.length > 0 ? analyticsData.trends.data : [1, 2, 4];
+
+        new Chart(document.getElementById('trends-chart'), {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Monthly Reports Inflow',
+                    data: trendData,
+                    borderColor: primaryColor,
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: 3,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

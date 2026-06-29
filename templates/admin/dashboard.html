@@ -1,0 +1,121 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    .admin-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--space-24);
+        margin-bottom: var(--space-32);
+    }
+    .kpi-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        box-shadow: var(--shadow-sm);
+    }
+    .kpi-val {
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+    .kpi-lbl {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .admin-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-24);
+        margin-bottom: var(--space-32);
+    }
+    .action-panel-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--space-16);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">System Administration Panel</h1>
+        <p class="m-0 text-medium">Configure municipal departments, dispatch settings, modify roles, and verify API keys health.</p>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="admin-kpi-grid animate-fade-in">
+    <div class="kpi-card">
+        <span class="kpi-lbl">Total Registered Users</span>
+        <div class="kpi-val text-primary-color">{{ kpis.total_users }}</div>
+        <span class="text-xs text-secondary">{{ kpis.citizens }} Citizens &bull; {{ kpis.officers }} Officers</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-lbl">Active Open Issues</span>
+        <div class="kpi-val text-warning-color">{{ kpis.open_issues }}</div>
+        <span class="text-xs text-secondary">Awaiting dispatch/crew fix</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-lbl">Resolved Issues</span>
+        <div class="kpi-val text-success-color">{{ kpis.resolved_issues }}</div>
+        <span class="text-xs text-secondary">Verified municipal completions</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-lbl">Active AI Providers</span>
+        <div class="kpi-val" style="color: var(--color-purple);">{{ kpis.active_providers }} / 3</div>
+        <span class="text-xs text-secondary">Gemini, OpenRouter, Groq</span>
+    </div>
+</div>
+
+<!-- Management modules -->
+<div class="admin-actions-grid animate-fade-in">
+    <div class="action-panel-card">
+        <div>
+            <h3 class="mb-12">User Management</h3>
+            <p class="text-sm text-secondary m-0">Suspend accounts, reset user credentials, and assign citizen profiles to Municipal Officer roles.</p>
+        </div>
+        <a href="{% url 'admin_panel:users' %}" class="btn btn-primary mt-16">Manage Users</a>
+    </div>
+
+    <div class="action-panel-card">
+        <div>
+            <h3 class="mb-12">Department Management</h3>
+            <p class="text-sm text-secondary m-0">Create new municipal administrative departments (R&B, Sanitation, Drainage) and configure their routing tags.</p>
+        </div>
+        <a href="{% url 'admin_panel:departments' %}" class="btn btn-primary mt-16">Manage Wards</a>
+    </div>
+
+    <div class="action-panel-card">
+        <div>
+            <h3 class="mb-12">AI Orchestrator Core</h3>
+            <p class="text-sm text-secondary m-0">Validate LLM health checks, configure provider priority selectors, check retry states, and audit token usage.</p>
+        </div>
+        <a href="{% url 'ai_core:dashboard' %}" class="btn btn-primary mt-16">Monitor AI Core</a>
+    </div>
+
+    <div class="action-panel-card">
+        <div>
+            <h3 class="mb-12">System Auditing Logs</h3>
+            <p class="text-sm text-secondary m-0">Audit administrative actions, view database status logs, download audit entries, and configure server backups.</p>
+        </div>
+        <a href="{% url 'admin_panel:logs' %}" class="btn btn-primary mt-16">View Audit Logs</a>
+    </div>
+</div>
+{% endblock %}

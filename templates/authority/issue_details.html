@@ -1,0 +1,315 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Manage Issue - {{ issue.issue_number }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: var(--space-32);
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: var(--space-12);
+        margin-top: var(--space-16);
+    }
+    .gallery-item {
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        height: 100px;
+        cursor: pointer;
+    }
+    .gallery-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .timeline-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        position: relative;
+        padding-left: var(--space-20);
+        margin-top: var(--space-16);
+    }
+    .timeline-vertical::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        bottom: 4px;
+        width: 2px;
+        background-color: var(--border-color);
+    }
+    .timeline-vertical-step {
+        position: relative;
+        font-size: 13px;
+    }
+    .timeline-vertical-node {
+        position: absolute;
+        left: -20px;
+        top: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--border-color);
+    }
+    .action-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        box-shadow: var(--shadow-sm);
+    }
+    #details-map {
+        height: 220px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        margin-bottom: var(--space-16);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in" style="flex-wrap: wrap; gap: 12px;">
+    <div class="header-title-area">
+        <div style="display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: 4px;">
+            <h1 class="display-sm m-0 text-gradient">{{ issue.issue_number }}</h1>
+            <span class="badge badge-open">{{ issue.status }}</span>
+            <span class="badge badge-critical">{{ issue.priority }} Priority</span>
+            <span class="badge badge-progress" style="background-color: rgba(6,182,212,0.08); color: var(--color-info);">Severity {{ issue.severity }}/10</span>
+        </div>
+        <p class="m-0 text-medium">Assigned Ward: {{ issue.department.name|default:"General Admin" }}</p>
+    </div>
+    
+    <div class="header-action-area">
+        <a href="{% url 'authority:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Command Center</span>
+        </a>
+    </div>
+</div>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="messages-container mb-24 animate-fade-in">
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} animate-fade-in" style="padding: 12px var(--space-16); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid var(--border-color); background-color: var(--bg-surface-hover);">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="details-grid">
+    <!-- Left: Incidents summary, photo attachments, AI recommendation metrics -->
+    <div style="display: flex; flex-direction: column; gap: var(--space-32);">
+        <!-- Summary -->
+        <div class="card">
+            <h3>Issue Summary</h3>
+            <h4 class="mb-12" style="font-size: 18px; font-weight: 800;">{{ issue.title }}</h4>
+            <p class="text-secondary text-sm mb-20">{{ issue.description }}</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-16); font-size: 13px; border-top: 1px solid var(--border-color); padding-top: var(--space-16);">
+                <div>
+                    <span class="text-bold text-muted d-block mb-4">Citizen Name</span>
+                    <span class="text-medium">{{ issue.citizen.first_name }} {{ issue.citizen.last_name }}</span>
+                </div>
+                <div>
+                    <span class="text-bold text-muted d-block mb-4">Email</span>
+                    <span class="text-medium">{{ issue.citizen.email }}</span>
+                </div>
+                <div style="grid-column: span 2;">
+                    <span class="text-bold text-muted d-block mb-4">Reported Address</span>
+                    <span class="text-medium">{{ issue.location.formatted_address }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photo attachments -->
+        <div class="card">
+            <h3>Uploaded Damage Attachments</h3>
+            {% if issue.images.exists %}
+                <div class="gallery-grid">
+                    {% for img in issue.images.all %}
+                        <div class="gallery-item" onclick="openFullscreenModal('{{ img.image.url }}')">
+                            <img class="gallery-img" src="{{ img.image.url }}" alt="Attachment" />
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-secondary m-0">No images uploaded.</p>
+            {% endif %}
+        </div>
+
+        <!-- AI Recommendation panel -->
+        {% if issue.ai_analysis %}
+            <div class="card" style="background: linear-gradient(135deg, rgba(37,99,235,0.01), rgba(124,58,237,0.01)); border-color: rgba(37, 99, 235, 0.2);">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-16); color: var(--color-primary);">
+                    <i data-lucide="cpu" style="width: 22px; height: 22px;"></i>
+                    <h3 class="m-0" style="font-size: 16px;">AI Command Recommendation</h3>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: var(--space-12); font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="text-bold">AI Category Class</span>
+                        <span class="badge badge-open" style="padding: 2px 8px;">{{ issue.ai_analysis.classification }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="text-bold">Suggested Priority</span>
+                        <span>{{ issue.ai_analysis.priority }} (Confidence: {{ issue.ai_analysis.confidence }})</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="text-bold">Recommended Department</span>
+                        <span>{{ issue.ai_analysis.department }}</span>
+                    </div>
+                    <div style="border-top: 1px dashed var(--border-color); padding-top: 8px; margin-top: 4px;">
+                        <span class="text-bold d-block mb-4">Recommended Action:</span>
+                        <p class="text-xs text-secondary m-0" style="line-height: 1.5;">{{ issue.ai_analysis.summary }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Map, Assignment dropdown, transitions, resolution notes -->
+    <div style="display: flex; flex-direction: column; gap: var(--space-32);">
+        <!-- Location map -->
+        <div class="action-card">
+            <h3>Geographical Placement</h3>
+            <div id="details-map"></div>
+            <div style="font-size: 11px; display: flex; justify-content: space-between; color: var(--text-secondary);">
+                <span>Latitude: <strong>{{ issue.location.latitude }}</strong></span>
+                <span>Longitude: <strong>{{ issue.location.longitude }}</strong></span>
+            </div>
+        </div>
+
+        <!-- Assignment Dispatch Panel -->
+        <div class="action-card">
+            <h3>Case Assignment Dispatch</h3>
+            
+            {% if issue.assigned_officer %}
+                <div style="display: flex; align-items: center; gap: 12px; background-color: var(--bg-surface-hover); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <i data-lucide="user-check" class="text-success-color" style="width: 24px; height: 24px;"></i>
+                    <div>
+                        <span class="text-xs text-secondary d-block">Assigned Ward Officer</span>
+                        <strong class="text-sm">{{ issue.assigned_officer.first_name }} {{ issue.assigned_officer.last_name }}</strong>
+                    </div>
+                </div>
+            {% else %}
+                <form method="POST" action="{% url 'authority:assign_officer' issue_id=issue.id %}" style="display: flex; flex-direction: column; gap: 12px;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="officer-select">Select Officer</label>
+                        <select name="officer_id" id="officer-select" class="form-control" required>
+                            <option value="">Choose officer...</option>
+                            {% for officer in officers %}
+                                <option value="{{ officer.id }}">{{ officer.first_name }} {{ officer.last_name }} ({{ officer.profile.role }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <span>Dispatch Case Assignment</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Transitions Panel -->
+        <div class="action-card">
+            <h3>Update Case Status</h3>
+            <form method="POST" action="{% url 'authority:update_status' issue_id=issue.id %}" style="display: flex; flex-direction: column; gap: 12px;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="status-select">Transition Status</label>
+                    <select name="status" id="status-select" class="form-control" required>
+                        <option value="Submitted" {% if issue.status == 'Submitted' %}selected{% endif %}>Submitted</option>
+                        <option value="In Progress" {% if issue.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Resolved" {% if issue.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        <option value="Rejected" {% if issue.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="Closed" {% if issue.status == 'Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="remarks-text">Internal Remarks / Timeline updates</label>
+                    <textarea name="remarks" id="remarks-text" class="form-control" placeholder="E.g. Inspected site. Ordered asphalt replacement..." style="min-height: 70px; font-size: 13px;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-outline btn-sm">
+                    <span>Transition Status</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Resolution Notes Box -->
+        <div class="action-card">
+            <h3>Case Resolution</h3>
+            
+            {% if resolution %}
+                <div style="background-color: rgba(16,185,129,0.05); border: 1px solid var(--color-success); border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--color-success);">
+                        <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                        <h4 class="m-0">Issue Resolved</h4>
+                    </div>
+                    <p class="text-xs text-secondary m-0" style="line-height: 1.5; margin-bottom: 8px;">Notes: {{ resolution.resolution_notes }}</p>
+                    <span class="text-xs text-muted">Completed: {{ resolution.completion_time|date:"M d, Y H:i" }} by {{ resolution.resolved_by.first_name }}</span>
+                </div>
+            {% else %}
+                <form method="POST" action="{% url 'authority:resolve_issue' issue_id=issue.id %}" style="display: flex; flex-direction: column; gap: 12px;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="res-notes">Resolution Summary Notes</label>
+                        <textarea name="resolution_notes" id="res-notes" class="form-control" placeholder="Explain the repair details, crew deployment, completion metrics..." required style="min-height: 80px; font-size: 13px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" style="background-color: var(--color-success); border-color: var(--color-success);">
+                        <span>Confirm Resolution</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Simple Fullscreen Gallery Modal -->
+<div id="gallery-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 24px;">
+    <button onclick="closeFullscreenModal()" style="position: absolute; top: 24px; right: 24px; background: none; border: none; color: #FFFFFF; font-size: 32px; cursor: pointer;">&times;</button>
+    <img id="modal-img" src="" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-md);" />
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet.js CDN -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const lat = parseFloat("{{ issue.location.latitude }}");
+        const lng = parseFloat("{{ issue.location.longitude }}");
+
+        // Map setup
+        const map = L.map('details-map').setView([lat, lng], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([lat, lng]).addTo(map).bindPopup("{{ issue.issue_number }}").openPopup();
+    });
+
+    function openFullscreenModal(imgUrl) {
+        const modal = document.getElementById("gallery-modal");
+        const img = document.getElementById("modal-img");
+        img.src = imgUrl;
+        modal.style.display = "flex";
+    }
+
+    function closeFullscreenModal() {
+        document.getElementById("gallery-modal").style.display = "none";
+    }
+</script>
+{% endblock %}

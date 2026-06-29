@@ -1,0 +1,297 @@
+<!-- NagarNetra - Collapsible Sidebar Component -->
+<aside class="main-sidebar">
+    <div class="sidebar-menu-wrapper">
+        <ul class="sidebar-menu-list">
+            {% if request.user.profile.role == 'Admin' %}
+                <!-- Admin Dashboard -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:dashboard_index' %}" class="sidebar-link {% if 'admin-panel' in request.path and 'users' not in request.path and 'departments' not in request.path and 'logs' not in request.path and 'system' not in request.path and 'settings' not in request.path %}active{% endif %}">
+                        <i data-lucide="layout-dashboard" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Admin Dashboard</span>
+                    </a>
+                </li>
+                <!-- Users -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:users' %}" class="sidebar-link {% if 'admin-panel/users' in request.path %}active{% endif %}">
+                        <i data-lucide="users" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Users</span>
+                    </a>
+                </li>
+                <!-- Departments -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:departments' %}" class="sidebar-link {% if 'admin-panel/departments' in request.path %}active{% endif %}">
+                        <i data-lucide="building" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Departments</span>
+                    </a>
+                </li>
+                <!-- AI Providers -->
+                <li class="sidebar-item">
+                    <a href="{% url 'ai_core:dashboard' %}" class="sidebar-link {% if 'ai-core' in request.path %}active{% endif %}">
+                        <i data-lucide="bot" class="sidebar-icon"></i>
+                        <span class="sidebar-label">AI Providers</span>
+                    </a>
+                </li>
+                <!-- System Health -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:system' %}" class="sidebar-link {% if 'admin-panel/system' in request.path %}active{% endif %}">
+                        <i data-lucide="activity" class="sidebar-icon"></i>
+                        <span class="sidebar-label">System Health</span>
+                    </a>
+                </li>
+                <!-- Logs -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:logs' %}" class="sidebar-link {% if 'admin-panel/logs' in request.path %}active{% endif %}">
+                        <i data-lucide="file-text" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Audit Logs</span>
+                    </a>
+                </li>
+                <!-- Settings -->
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_panel:settings' %}" class="sidebar-link {% if 'admin-panel/settings' in request.path %}active{% endif %}">
+                        <i data-lucide="settings" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Settings</span>
+                    </a>
+                </li>
+            {% elif request.user.profile.role == 'Authority' or request.user.profile.role == 'Officer' %}
+                <!-- Authority Dashboard -->
+                <li class="sidebar-item">
+                    <a href="{% url 'authority:dashboard' %}" class="sidebar-link {% if 'authority' in request.path and 'analytics' not in request.path %}active{% endif %}">
+                        <i data-lucide="layout-dashboard" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Officer Dashboard</span>
+                    </a>
+                </li>
+                <!-- Analytics -->
+                <li class="sidebar-item">
+                    <a href="{% url 'authority:analytics' %}" class="sidebar-link {% if 'authority/analytics' in request.path %}active{% endif %}">
+                        <i data-lucide="bar-chart-2" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Analytics</span>
+                    </a>
+                </li>
+                <li class="sidebar-divider"></li>
+                <!-- Profile -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:profile' %}" class="sidebar-link {% if 'citizen/profile' in request.path %}active{% endif %}">
+                        <i data-lucide="user" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Profile</span>
+                    </a>
+                </li>
+                <!-- Settings -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:settings' %}" class="sidebar-link {% if 'citizen/settings' in request.path %}active{% endif %}">
+                        <i data-lucide="settings" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Settings</span>
+                    </a>
+                </li>
+            {% else %}
+                <!-- Citizen Dashboard -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:dashboard' %}" class="sidebar-link {% if 'citizen/dashboard' in request.path or 'citizen' == request.path %}active{% endif %}">
+                        <i data-lucide="layout-dashboard" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Dashboard</span>
+                    </a>
+                </li>
+                <!-- Report Issue -->
+                <li class="sidebar-item">
+                    <a href="{% url 'issues:report_issue' %}" class="sidebar-link {% if 'issues/report' in request.path %}active{% endif %}">
+                        <i data-lucide="plus-circle" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Report an Issue</span>
+                    </a>
+                </li>
+                <!-- My Reports -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:reports' %}" class="sidebar-link {% if 'citizen/reports' in request.path %}active{% endif %}">
+                        <i data-lucide="file-text" class="sidebar-icon"></i>
+                        <span class="sidebar-label">My Reports</span>
+                    </a>
+                </li>
+                <!-- Nearby Issues -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:nearby' %}" class="sidebar-link {% if 'citizen/nearby' in request.path %}active{% endif %}">
+                        <i data-lucide="map" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Nearby Issues</span>
+                    </a>
+                </li>
+                <!-- Notifications -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:notifications' %}" class="sidebar-link {% if 'citizen/notifications' in request.path %}active{% endif %}">
+                        <i data-lucide="bell" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Notifications</span>
+                    </a>
+                </li>
+                <li class="sidebar-divider"></li>
+                <!-- Profile -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:profile' %}" class="sidebar-link {% if 'citizen/profile' in request.path %}active{% endif %}">
+                        <i data-lucide="user" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Profile</span>
+                    </a>
+                </li>
+                <!-- Settings -->
+                <li class="sidebar-item">
+                    <a href="{% url 'citizen:settings' %}" class="sidebar-link {% if 'citizen/settings' in request.path %}active{% endif %}">
+                        <i data-lucide="settings" class="sidebar-icon"></i>
+                        <span class="sidebar-label">Settings</span>
+                    </a>
+                </li>
+            {% endif %}
+
+
+            <!-- Help -->
+            <li class="sidebar-item">
+                <a href="/help/" class="sidebar-link">
+                    <i data-lucide="help-circle" class="sidebar-icon"></i>
+                    <span class="sidebar-label">Help & Support</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Collapsible Mini card at bottom of sidebar -->
+    <div class="sidebar-card">
+        <div class="sidebar-card-icon">
+            <svg viewBox="0 0 100 100" width="24" height="24" class="text-primary-color">
+                <path d="M20,50 Q50,20 80,50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+                <path d="M20,50 Q50,80 80,50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+                <circle cx="50" cy="50" r="10" fill="currentColor" />
+            </svg>
+        </div>
+        <div class="sidebar-card-content">
+            <h4 class="sidebar-card-title">NagarNetra AI</h4>
+            <p class="sidebar-card-desc">Seeing Every Issue. Empowering Every City.</p>
+        </div>
+    </div>
+</aside>
+
+<style>
+/* CSS Styles for Sidebar */
+.sidebar-menu-wrapper {
+    flex-grow: 1;
+    padding: var(--space-24) var(--space-12);
+}
+
+.sidebar-menu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-12) var(--space-16);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    position: relative;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-link:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.sidebar-link.active {
+    background-color: rgba(37, 99, 235, 0.08);
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .sidebar-link.active {
+    background-color: rgba(124, 58, 237, 0.1);
+    color: #7C3AED;
+}
+
+.sidebar-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.sidebar-label {
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity var(--transition-normal);
+}
+
+.main-sidebar.collapsed .sidebar-label {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+}
+
+.sidebar-badge {
+    position: absolute;
+    right: var(--space-16);
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px var(--space-8);
+    border-radius: var(--radius-pill);
+}
+
+.main-sidebar.collapsed .sidebar-badge {
+    top: 4px;
+    right: 4px;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: var(--space-16) 0;
+}
+
+.main-sidebar.collapsed .sidebar-divider {
+    margin: var(--space-8) 0;
+}
+
+/* Sidebar mini card */
+.sidebar-card {
+    margin: var(--space-16);
+    padding: var(--space-16);
+    background-color: var(--bg-surface-hover);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    display: flex;
+    gap: var(--space-12);
+    align-items: center;
+    transition: all var(--transition-normal);
+}
+
+.main-sidebar.collapsed .sidebar-card {
+    padding: var(--space-8);
+    margin: var(--space-8);
+    justify-content: center;
+}
+
+.sidebar-card-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-card-content {
+    transition: opacity var(--transition-normal);
+}
+
+.main-sidebar.collapsed .sidebar-card-content {
+    display: none;
+}
+
+.sidebar-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.sidebar-card-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+    line-height: 1.2;
+    margin-bottom: 0;
+}
+</style>

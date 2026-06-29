@@ -1,0 +1,269 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Citizen Dashboard - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    /* Dashboard specific layout enhancements */
+    .dashboard-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-20);
+        margin-bottom: var(--space-32);
+    }
+    .action-card {
+        padding: var(--space-24);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        cursor: pointer;
+        transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        text-decoration: none;
+        color: inherit;
+    }
+    .action-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-primary);
+    }
+    .action-icon-holder {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #FFFFFF;
+    }
+    .action-title {
+        font-size: 16px;
+        font-weight: 700;
+    }
+    .action-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: 1.6fr 0.9fr;
+        gap: var(--space-32);
+    }
+    .notification-item {
+        display: flex;
+        gap: var(--space-12);
+        padding: var(--space-16) 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--color-primary);
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+    @media (max-width: 992px) {
+        .dashboard-actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 576px) {
+        .dashboard-actions-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Namaskar, {{ request.user.first_name }}!</h1>
+        <p class="m-0 text-medium">Citizen Dashboard &bull; Track your reported issues and local community impact scores.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'issues:report_issue' %}" class="btn btn-primary">
+            <i data-lucide="plus-circle"></i>
+            <span>Report New Issue</span>
+        </a>
+    </div>
+</div>
+
+<!-- Quick Action Grid -->
+<div class="dashboard-actions-grid animate-fade-in">
+    <a href="{% url 'issues:report_issue' %}" class="action-card">
+        <div class="action-icon-holder" style="background-color: var(--color-primary);"><i data-lucide="camera"></i></div>
+        <div class="action-title">Report Issue</div>
+        <div class="action-desc">Snapshot municipal damage and send details to local authorities.</div>
+    </a>
+    <a href="{% url 'citizen:reports' %}" class="action-card">
+        <div class="action-icon-holder" style="background-color: var(--color-purple);"><i data-lucide="file-text"></i></div>
+        <div class="action-title">My Reports</div>
+        <div class="action-desc">Review your filed reports, history timeline logs, and active status updates.</div>
+    </a>
+    <a href="{% url 'citizen:nearby' %}" class="action-card">
+        <div class="action-icon-holder" style="background-color: var(--color-success);"><i data-lucide="map-pin"></i></div>
+        <div class="action-title">Nearby Issues</div>
+        <div class="action-desc">Check active reports in your neighborhood via live GPS coordinates map.</div>
+    </a>
+    <a href="{% url 'citizen:notifications' %}" class="action-card">
+        <div class="action-icon-holder" style="background-color: var(--color-info);"><i data-lucide="bell"></i></div>
+        <div class="action-title">Notifications</div>
+        <div class="action-desc">View real-time alerts. {% if unread_count > 0 %}<span class="badge badge-open" style="margin-left:4px;">{{ unread_count }} New</span>{% endif %}</div>
+    </a>
+</div>
+
+<!-- Aggregates stats cards -->
+<div class="grid-container mb-32 animate-fade-in">
+    <div class="col card card-stat hover-lift" style="grid-column: span 3;">
+        <div class="stat-icon-wrapper" style="background-color: rgba(37, 99, 235, 0.1); color: var(--color-primary);"><i data-lucide="copy"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="stat-total">{{ summary.total_reports }}</div>
+            <div class="stat-label">My Reports</div>
+        </div>
+    </div>
+    
+    <div class="col card card-stat hover-lift" style="grid-column: span 3;">
+        <div class="stat-icon-wrapper" style="background-color: rgba(245, 158, 11, 0.1); color: var(--color-warning);"><i data-lucide="clock"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="stat-open">{{ summary.open_reports }}</div>
+            <div class="stat-label">Open Issues</div>
+        </div>
+    </div>
+
+    <div class="col card card-stat hover-lift" style="grid-column: span 3;">
+        <div class="stat-icon-wrapper" style="background-color: rgba(16, 185, 129, 0.1); color: var(--color-success);"><i data-lucide="check-circle-2"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="stat-resolved">{{ summary.resolved_reports }}</div>
+            <div class="stat-label">Resolved Issues</div>
+        </div>
+    </div>
+
+    <div class="col card card-stat hover-lift" style="grid-column: span 3;">
+        <div class="stat-icon-wrapper" style="background-color: rgba(124, 58, 237, 0.1); color: var(--color-purple);"><i data-lucide="star"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="stat-impact">{{ summary.community_impact_score }}</div>
+            <div class="stat-label">Impact Score</div>
+        </div>
+    </div>
+</div>
+
+<!-- Two columns workspace layout -->
+<div class="dashboard-columns mb-32 animate-fade-in">
+    <!-- Left Column: Recent Reports -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+            <h3>Recent Reports</h3>
+            <a href="{% url 'citizen:reports' %}" class="text-sm text-bold">View all reports</a>
+        </div>
+        
+        {% if recent_reports %}
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in recent_reports %}
+                            <tr>
+                                <td class="text-bold">{{ report.issue_number }}</td>
+                                <td class="text-medium text-primary-color">{{ report.category }}</td>
+                                <td>{{ report.reported_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if report.status == 'Resolved' %}
+                                        <span class="badge badge-resolved">{{ report.status }}</span>
+                                    {% elif report.status == 'In Progress' %}
+                                        <span class="badge badge-progress">{{ report.status }}</span>
+                                    {% elif report.status == 'Rejected' %}
+                                        <span class="badge badge-critical" style="background-color: rgba(239, 68, 68, 0.1); color: #EF4444;">{{ report.status }}</span>
+                                    {% else %}
+                                        <span class="badge badge-open">{{ report.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'issues:issue_details' issue_id=report.id %}" class="btn btn-outline btn-sm">
+                                        <span>Details</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div style="text-align: center; padding: var(--space-48) 0;">
+                <div class="text-muted mb-16" style="font-size: 48px;"><i data-lucide="file-question"></i></div>
+                <h4>No reports submitted yet</h4>
+                <p class="text-sm text-secondary mb-24">You haven't filed any municipal complaints. Help improve your neighborhood today!</p>
+                <a href="{% url 'issues:report_issue' %}" class="btn btn-primary btn-sm">Report Your First Issue</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Notifications list widget -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+            <h3>Notifications</h3>
+            <a href="{% url 'citizen:notifications' %}" class="text-sm text-bold">Mark read & view all</a>
+        </div>
+        
+        {% if recent_notifications %}
+            <div style="display: flex; flex-direction: column;">
+                {% for notify in recent_notifications %}
+                    <div class="notification-item">
+                        {% if not notify.is_read %}
+                            <div class="notification-dot"></div>
+                        {% endif %}
+                        <div style="flex-grow: 1;">
+                            <div class="text-sm text-bold" style="margin-bottom: 2px;">{{ notify.title }}</div>
+                            <p class="text-xs text-secondary m-0">{{ notify.message }}</p>
+                            <span class="text-muted" style="font-size: 10px; margin-top: 4px; display: block;">{{ notify.created_at|timesince }} ago</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: var(--space-40) 0;">
+                <div class="text-muted mb-12" style="font-size: 32px;"><i data-lucide="bell-off"></i></div>
+                <p class="text-sm text-secondary m-0">No new notifications.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Local simple stats animations fallback (or GSAP triggers)
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.gsap) {
+            gsap.from(".card-stat", {
+                scale: 0.95,
+                opacity: 0,
+                duration: 0.5,
+                stagger: 0.1,
+                ease: "power2.out"
+            });
+        }
+    });
+</script>
+{% endblock %}

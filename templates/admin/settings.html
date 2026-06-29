@@ -1,0 +1,74 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}System Settings - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">System Settings</h1>
+        <p class="m-0 text-medium">Configure global platform attributes, default themes, and email/SMS limits.</p>
+    </div>
+    <div class="header-action-area">
+        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            <span>Control Panel</span>
+        </a>
+    </div>
+</div>
+
+<div class="grid-container mb-32 animate-fade-in">
+    <!-- UI configuration -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">Platform Defaults</h3>
+        
+        <form method="POST" action="{% url 'admin_panel:settings' %}" style="display: flex; flex-direction: column; gap: var(--space-16);">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="settings-theme">Default Theme for Guest/Anon Users</label>
+                <select name="theme" id="settings-theme" class="form-control">
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="settings-ttl">AI Cache TTL duration (seconds)</label>
+                <input type="number" name="cache_ttl" id="settings-ttl" class="form-control" value="86400" required />
+            </div>
+
+            <label class="switch-wrapper">
+                <input type="checkbox" name="maintenance" class="switch-input" />
+                <span class="switch-slider"></span>
+                <span class="form-label m-0">Enable Maintenance Mode</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary mt-16">Save Configuration</button>
+        </form>
+    </div>
+
+    <!-- API Limits -->
+    <div class="col card" style="grid-column: span 6; padding: var(--space-32);">
+        <h3 class="mb-20">System Dispatch Limits</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: var(--space-16);">
+            <div class="form-group">
+                <label class="form-label" for="settings-uploads">Max Image Upload Limit per Ticket</label>
+                <input type="number" id="settings-uploads" class="form-control" value="5" readonly />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="settings-radius">Duplicate Check distance radius (meters)</label>
+                <input type="number" id="settings-radius" class="form-control" value="50" readonly />
+            </div>
+
+            <label class="switch-wrapper">
+                <input type="checkbox" class="switch-input" checked readonly />
+                <span class="switch-slider"></span>
+                <span class="form-label m-0">Send automatic dispatcher email alerts to ward admin</span>
+            </label>
+        </div>
+    </div>
+</div>
+{% endblock %}

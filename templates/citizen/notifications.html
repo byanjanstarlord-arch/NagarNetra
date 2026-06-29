@@ -1,0 +1,94 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - NagarNetra{% endblock %}
+
+{% block styles %}
+<style>
+    .notify-list-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+    }
+    .notify-row-item {
+        padding: var(--space-20) var(--space-24);
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-16);
+        transition: background-color var(--transition-fast);
+    }
+    .notify-row-item:last-child {
+        border-bottom: none;
+    }
+    .notify-row-item.unread {
+        background-color: rgba(37, 99, 235, 0.02);
+    }
+    .notify-row-item:hover {
+        background-color: var(--bg-surface-hover);
+    }
+    .notify-type-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Notifications Center</h1>
+        <p class="m-0 text-medium">Track updates regarding your reported tickets, department routing, and local civic alerts.</p>
+    </div>
+</div>
+
+<div class="notify-list-card animate-fade-in mb-32">
+    {% if notifications %}
+        <div style="display: flex; flex-direction: column;">
+            {% for notify in notifications %}
+                <div class="notify-row-item {% if not notify.is_read %}unread{% endif %}">
+                    {% if notify.notification_type == 'Status Update' %}
+                        <div class="notify-type-icon" style="background-color: rgba(37, 99, 235, 0.1); color: var(--color-primary);"><i data-lucide="info"></i></div>
+                    {% elif notify.notification_type == 'Resolution' %}
+                        <div class="notify-type-icon" style="background-color: rgba(16, 185, 129, 0.1); color: var(--color-success);"><i data-lucide="check-circle"></i></div>
+                    {% elif notify.notification_type == 'Assignment' %}
+                        <div class="notify-type-icon" style="background-color: rgba(245, 158, 11, 0.1); color: var(--color-warning);"><i data-lucide="user-check"></i></div>
+                    {% else %}
+                        <div class="notify-type-icon" style="background-color: rgba(124, 58, 237, 0.1); color: var(--color-purple);"><i data-lucide="bell"></i></div>
+                    {% endif %}
+                    
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <h4 class="m-0 text-bold" style="font-size: 15px;">{{ notify.title }}</h4>
+                            <span class="text-muted" style="font-size: 11px;">{{ notify.created_at|timesince }} ago</span>
+                        </div>
+                        <p class="text-sm text-secondary m-0" style="max-width: 700px; line-height: 1.5;">{{ notify.message }}</p>
+                        
+                        {% if notify.issue %}
+                            <div style="margin-top: var(--space-8);">
+                                <a href="{% url 'issues:issue_details' issue_id=notify.issue.id %}" class="text-xs text-bold text-primary-color d-flex align-items-center gap-4">
+                                    <i data-lucide="link" style="width: 12px; height: 12px;"></i>
+                                    <span>Track Issue {{ notify.issue.issue_number }} &rarr;</span>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: var(--space-64) 0;">
+            <div class="text-muted mb-16" style="font-size: 64px;"><i data-lucide="bell-off"></i></div>
+            <h3>No notifications yet</h3>
+            <p class="text-sm text-secondary">We will alert you here when your municipal reports change statuses or assign ward officers.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

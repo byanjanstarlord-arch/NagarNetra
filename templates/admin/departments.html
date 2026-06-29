@@ -1,0 +1,149 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Manage Departments - NagarNetra{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div class="header-title-area">
+        <h1 class="text-gradient display-md">Municipal Ward Departments</h1>
+        <p class="m-0 text-medium">Configure new departments, modify existing codes, and manage administrative descriptions.</p>
+    </div>
+    <div class="header-action-area">
+        <button class="btn btn-primary" onclick="openCreateModal()">
+            <i data-lucide="plus-circle"></i>
+            <span>Add Department</span>
+        </button>
+    </div>
+</div>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="messages-container mb-24 animate-fade-in">
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} animate-fade-in" style="padding: 12px var(--space-16); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid var(--border-color); background-color: var(--bg-surface-hover);">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Departments Table -->
+<div class="card animate-fade-in mb-32">
+    {% if departments %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Department Name</th>
+                        <th>Description</th>
+                        <th>Created Date</th>
+                        <th>Action Tools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in departments %}
+                        <tr>
+                            <td class="text-bold text-primary-color">{{ d.code }}</td>
+                            <td class="text-medium">{{ d.name }}</td>
+                            <td>{{ d.description|default:"-" }}</td>
+                            <td>{{ d.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <div style="display: flex; gap: var(--space-8);">
+                                    <button class="btn btn-outline btn-sm" onclick="openEditModal('{{ d.id }}', '{{ d.name|escapejs }}', '{{ d.code|escapejs }}', '{{ d.description|escapejs }}')">
+                                        Edit
+                                    </button>
+                                    <form method="POST" action="{% url 'admin_panel:departments' %}" onsubmit="return confirm('Are you sure you want to delete this department?');" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete" />
+                                        <input type="hidden" name="dept_id" value="{{ d.id }}" />
+                                        <button type="submit" class="btn btn-sm" style="background-color: rgba(239, 68, 68, 0.08); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.2);">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: var(--space-48) 0;">
+            <p class="text-secondary m-0">No departments configured in registry database.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal Form -->
+<div id="dept-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 24px;">
+    <div class="card" style="width: 100%; max-width: 480px; background-color: var(--bg-surface); padding: var(--space-32);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20);">
+            <h3 class="m-0" id="modal-title">Configure Department</h3>
+            <button onclick="closeModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        
+        <form method="POST" action="{% url 'admin_panel:departments' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="modal-action" value="create" />
+            <input type="hidden" name="dept_id" id="modal-dept-id" value="" />
+
+            <div class="form-group mb-16">
+                <label class="form-label" for="dept-name">Department Name <span class="required-indicator">*</span></label>
+                <input type="text" name="name" id="dept-name" class="form-control" required placeholder="E.g. Sanitation & Waste Management" />
+            </div>
+
+            <div class="form-group mb-16">
+                <label class="form-label" for="dept-code">Short Code / Acronym <span class="required-indicator">*</span></label>
+                <input type="text" name="code" id="dept-code" class="form-control" required placeholder="E.g. PWD" />
+            </div>
+
+            <div class="form-group mb-24">
+                <label class="form-label" for="dept-desc">Description</label>
+                <textarea name="description" id="dept-desc" class="form-control" placeholder="Describe ward routing responsibilities..." style="min-height: 80px;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: var(--space-12);">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Department</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal()" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const modal = document.getElementById("dept-modal");
+    const modalAction = document.getElementById("modal-action");
+    const modalDeptId = document.getElementById("modal-dept-id");
+    const modalTitle = document.getElementById("modal-title");
+    
+    const inputName = document.getElementById("dept-name");
+    const inputCode = document.getElementById("dept-code");
+    const inputDesc = document.getElementById("dept-desc");
+
+    function openCreateModal() {
+        modalAction.value = "create";
+        modalDeptId.value = "";
+        modalTitle.innerText = "Create Department";
+        inputName.value = "";
+        inputCode.value = "";
+        inputDesc.value = "";
+        modal.style.display = "flex";
+    }
+
+    function openEditModal(id, name, code, desc) {
+        modalAction.value = "edit";
+        modalDeptId.value = id;
+        modalTitle.innerText = "Edit Department";
+        inputName.value = name;
+        inputCode.value = code;
+        inputDesc.value = desc;
+        modal.style.display = "flex";
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+    }
+</script>
+{% endblock %}

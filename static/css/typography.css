@@ -1,0 +1,98 @@
+/* NagarNetra - Typography System */
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin-bottom: var(--space-8);
+}
+
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
+h5 { font-size: 16px; }
+h6 { font-size: 14px; }
+
+/* Large Display Sizes for Landing page */
+.display-lg {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.display-md {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+/* Paragraphs and Text Elements */
+p {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-16);
+}
+
+.text-lead {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.text-sm {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.text-xs {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.text-bold {
+    font-weight: 700;
+}
+
+.text-medium {
+    font-weight: 500;
+}
+
+.text-semibold {
+    font-weight: 600;
+}
+
+.text-muted-style {
+    color: var(--text-muted);
+}
+
+.text-primary-color {
+    color: var(--color-primary);
+}
+
+.text-success-color {
+    color: var(--color-success);
+}
+
+.text-warning-color {
+    color: var(--color-warning);
+}
+
+.text-danger-color {
+    color: var(--color-danger);
+}
+
+.text-info-color {
+    color: var(--color-info);
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
