@@ -32,7 +32,9 @@ class AIManager:
         prompt = prompt_tmpl.format(category_hint=category_hint, description=description)
 
         # 2. Get active providers from router
-        active_providers = AIRouter.get_active_providers()
+        all_providers = AIRouter.get_active_providers()
+        healthy_providers = [p for p in all_providers if p.health_status == 'Healthy']
+        active_providers = healthy_providers or all_providers
         
         # 3. Try cache first
         for prov in active_providers:
@@ -61,7 +63,7 @@ class AIManager:
         last_error = "No active providers configured."
         
         for prov in active_providers:
-            adapter = AIHealthMonitor.get_provider_adapter(prov.name)
+            adapter = AIHealthMonitor.get_provider_adapter(prov.name, prov.model_name)
             if not adapter:
                 continue
 
@@ -75,6 +77,7 @@ class AIManager:
                     
                     # Validate JSON structure
                     validated_data = AIValidator.parse_and_validate(res_dict["text"], task_type)
+
                     if validated_data is None:
                         raise ProviderAPIError("Response did not match the expected JSON schema validation.")
                     
@@ -122,27 +125,7 @@ class AIManager:
                     if attempt < retry_limit:
                         time.sleep(0.5)
 
-        # 5. Fallback check for local offline testing (Only if enabled in settings or all keys missing)
-        # Note: Strictly follow "Never return fake responses" in production, but support developer offline override if specified.
-        mock_fallback = getattr(settings, 'AI_MOCK_FALLBACK', True)
-        if mock_fallback:
-            # Simulated offline response
-            simulated_data = {
-                "category": category_hint,
-                "summary": f"Simulated analysis of {category_hint.lower()} issue: {description[:50]}",
-                "severity": 6.5,
-                "priority": "Medium",
-                "department": category_hint if category_hint != 'Others' else 'Roads',
-                "confidence": 85,
-                "recommended_action": "Inspect site and assign crew."
-            }
-            return {
-                "success": True,
-                "provider": "MockEngine",
-                "model": "mock-vision-v1",
-                "latency": 0.1,
-                "data": simulated_data
-            }
+        # 5. Removed Mock Fallback as per requirements
 
         # 6. If all failed and mock fallback disabled, return standard failure response
         return {

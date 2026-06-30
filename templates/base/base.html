@@ -1,16 +1,19 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}NagarNetra - Civic Intelligence Platform{% endblock %}</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <!-- Global CSS Variables & Theme Stylesheets -->
     <link rel="stylesheet" href="{% static 'css/variables.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
@@ -23,33 +26,36 @@
     <link rel="stylesheet" href="{% static 'css/animations.css' %}">
     <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
-    
+
     <!-- Theme loading script (Head block to prevent styling flash) -->
     <script src="{% static 'js/theme.js' %}"></script>
-    
+
     <!-- Custom styling extensions -->
     {% block styles %}{% endblock %}
 </head>
+
 <body>
     <!-- Full Screen Entry Transition Loader -->
     {% include 'components/loader.html' %}
-    
+
     <!-- Floating feedback alerts -->
     {% include 'components/toast.html' %}
-    
+
     <div class="app-shell">
         <!-- Global top navigation bar -->
         {% include 'components/navbar.html' %}
-        
+
         <div class="shell-body">
             <!-- Left side collapsible navigation -->
+            {% if request.path != '/' and not is_landing %}
             {% include 'components/sidebar.html' %}
-            
+            {% endif %}
+
             <!-- Main Content panel -->
-            <main class="main-content">
+            <main class="main-content {% if request.path == '/' or is_landing %}landing-main-content{% endif %}">
                 <!-- Page body block -->
                 {% block content %}{% endblock %}
-                
+
                 <!-- standard footer -->
                 {% include 'components/footer.html' %}
             </main>
@@ -63,7 +69,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide for clean icons SVG rendering -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <!-- Core Application Scripts -->
     <script src="{% static 'js/animations.js' %}"></script>
     <script src="{% static 'js/navbar.js' %}"></script>
@@ -75,8 +81,9 @@
     <script src="{% static 'js/maps.js' %}"></script>
     <script src="{% static 'js/netra_toggle.js' %}"></script>
     <script src="{% static 'js/common.js' %}"></script>
-    
+
     <!-- Page script extensions -->
     {% block scripts %}{% endblock %}
 </body>
+
 </html>

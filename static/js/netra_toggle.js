@@ -1,10 +1,11 @@
 /* NagarNetra - Netra Eye Theme Switcher Animation */
 
 document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("theme-toggle-btn");
-    if (!btn) return;
+    const btns = document.querySelectorAll(".netra-eye-btn");
+    if (!btns.length) return;
 
-    const wrapper = btn.querySelector(".netra-eye-wrapper");
+    btns.forEach(btn => {
+        const wrapper = btn.querySelector(".netra-eye-wrapper");
     const lidTop = btn.querySelector(".lid-top");
     const lidBottom = btn.querySelector(".lid-bottom");
     const iris = btn.querySelector(".eye-iris");
@@ -55,4 +56,5 @@ document.addEventListener("DOMContentLoaded", () => {
             isTransitioning = false;
         }
     });
+});
 });

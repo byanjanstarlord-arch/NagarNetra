@@ -10,6 +10,7 @@
     html {
         scroll-behavior: smooth;
     }
+
     .landing-navbar-padding {
         padding-top: 100px;
     }
@@ -25,16 +26,17 @@
                 <i data-lucide="award"></i>
                 <span>Google Hackathon Winner</span>
             </div>
-            
+
             <h1 class="display-lg hero-title">
                 Civic Intelligence.<br>
                 <span class="text-gradient">Redefined by AI.</span>
             </h1>
-            
+
             <p class="hero-description text-medium">
-                Report municipal issues in seconds. Track updates in real-time. Witness autonomous civic operations driven by Google Gemini AI.
+                Report municipal issues in seconds. Track updates in real-time. Witness autonomous civic operations
+                driven by Google Gemini AI.
             </p>
-            
+
             <div class="hero-actions">
                 <a href="{% url 'authentication:register' %}" class="btn btn-primary btn-lg">
                     <span>Get Started</span>
@@ -45,7 +47,7 @@
                     <i data-lucide="play"></i>
                 </a>
             </div>
-            
+
             <div class="hero-stats-row">
                 <div class="hero-stat-item">
                     <span class="hero-stat-number" data-target="45300">0</span>
@@ -69,25 +71,31 @@
         <!-- Right Side City Visual Scanning Illustration -->
         <div class="hero-visual-container animate-fade-in">
             <div class="city-mesh-bg"></div>
-            
+
             <!-- Floating cards simulating live issues -->
             <div class="floating-cards-holder">
                 <!-- Large Central Scanning Eye Graphic -->
-                <div style="position: absolute; top: 25%; left: 30%; z-index: 2; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; background-color: var(--bg-surface); border: 2px solid var(--color-primary); border-radius: 50%; box-shadow: 0 0 30px rgba(37,99,235,0.2);">
+                <div
+                    style="position: absolute; top: 25%; left: 30%; z-index: 2; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; background-color: var(--bg-surface); border: 2px solid var(--color-primary); border-radius: 50%; box-shadow: 0 0 30px rgba(37,99,235,0.2);">
                     <svg viewBox="0 0 100 100" width="100" height="100" style="color: var(--color-primary);">
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="6 6" />
-                        <path d="M20,50 Q50,15 80,50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
-                        <path d="M20,50 Q50,85 80,50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="4"
+                            stroke-dasharray="6 6" />
+                        <path d="M20,50 Q50,15 80,50" fill="none" stroke="currentColor" stroke-width="5"
+                            stroke-linecap="round" />
+                        <path d="M20,50 Q50,85 80,50" fill="none" stroke="currentColor" stroke-width="5"
+                            stroke-linecap="round" />
                         <circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" stroke-width="3" />
                         <circle cx="50" cy="50" r="8" fill="currentColor" />
                         <!-- Scan glow animation overlay -->
-                        <line x1="15" y1="50" x2="85" y2="50" stroke="var(--color-primary)" stroke-width="2" opacity="0.6" style="animation: scan 3s infinite ease-in-out;" />
+                        <line x1="15" y1="50" x2="85" y2="50" stroke="var(--color-primary)" stroke-width="2"
+                            opacity="0.6" style="animation: scan 3s infinite ease-in-out;" />
                     </svg>
                 </div>
 
                 <!-- Floating Info Cards -->
                 <div class="float-card float-card-1">
-                    <div class="float-card-icon" style="background-color: var(--color-danger);"><i data-lucide="alert-triangle"></i></div>
+                    <div class="float-card-icon" style="background-color: var(--color-danger);"><i
+                            data-lucide="alert-triangle"></i></div>
                     <div>
                         <div style="font-weight: 700;">Garbage Heap</div>
                         <div style="font-size: 11px; color: var(--text-secondary);">AI Detected Severity 8.5</div>
@@ -95,7 +103,8 @@
                 </div>
 
                 <div class="float-card float-card-2">
-                    <div class="float-card-icon" style="background-color: var(--color-success);"><i data-lucide="check-circle"></i></div>
+                    <div class="float-card-icon" style="background-color: var(--color-success);"><i
+                            data-lucide="check-circle"></i></div>
                     <div>
                         <div style="font-weight: 700;">Pothole Resolved</div>
                         <div style="font-size: 11px; color: var(--text-secondary);">Resolved in 3 Hours</div>
@@ -103,7 +112,8 @@
                 </div>
 
                 <div class="float-card float-card-3">
-                    <div class="float-card-icon" style="background-color: var(--color-primary);"><i data-lucide="clock"></i></div>
+                    <div class="float-card-icon" style="background-color: var(--color-primary);"><i
+                            data-lucide="clock"></i></div>
                     <div>
                         <div style="font-weight: 700;">Officer Dispatched</div>
                         <div style="font-size: 11px; color: var(--text-secondary);">Water Dept. Route 4</div>
@@ -145,62 +155,75 @@
         <div class="section-header">
             <span class="section-label">Core Capabilities</span>
             <h2 class="section-title">Fully Integrated Civic Suite</h2>
-            <p class="text-medium">Everything required to digitize municipal operations, empower local citizen bodies, and accelerate resolution.</p>
+            <p class="text-medium">Everything required to digitize municipal operations, empower local citizen bodies,
+                and accelerate resolution.</p>
         </div>
-        
+
         <div class="grid-container">
             <!-- Card 1 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(37,99,235,0.08); color: var(--color-primary);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(37,99,235,0.08); color: var(--color-primary);">
                     <i data-lucide="scan-eye"></i>
                 </div>
                 <h3 class="mb-12">AI Image Analysis</h3>
-                <p class="text-secondary text-sm">Gemini automatically parses submitted civic snapshots to extract issue classes, severity scores, and landmark context.</p>
+                <p class="text-secondary text-sm">Gemini automatically parses submitted civic snapshots to extract issue
+                    classes, severity scores, and landmark context.</p>
             </div>
-            
+
             <!-- Card 2 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(124,58,237,0.08); color: var(--color-purple);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(124,58,237,0.08); color: var(--color-purple);">
                     <i data-lucide="map"></i>
                 </div>
                 <h3 class="mb-12">Live Maps Integration</h3>
-                <p class="text-secondary text-sm">Visualize municipal issues on theme-aware maps with automated geolocation markers and density clustering algorithms.</p>
+                <p class="text-secondary text-sm">Visualize municipal issues on theme-aware maps with automated
+                    geolocation markers and density clustering algorithms.</p>
             </div>
 
             <!-- Card 3 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(16,185,129,0.08); color: var(--color-success);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(16,185,129,0.08); color: var(--color-success);">
                     <i data-lucide="trending-up"></i>
                 </div>
                 <h3 class="mb-12">Smart Prioritization</h3>
-                <p class="text-secondary text-sm">Escalate life safety hazards automatically to command centres. Priority levels adjust dynamically based on traffic flow.</p>
+                <p class="text-secondary text-sm">Escalate life safety hazards automatically to command centres.
+                    Priority levels adjust dynamically based on traffic flow.</p>
             </div>
 
             <!-- Card 4 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(6,182,212,0.08); color: var(--color-info);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(6,182,212,0.08); color: var(--color-info);">
                     <i data-lucide="layout"></i>
                 </div>
                 <h3 class="mb-12">Authority Dashboards</h3>
-                <p class="text-secondary text-sm">Enable municipal corporations to delegate jobs, assign local field officers, and review resolution records.</p>
+                <p class="text-secondary text-sm">Enable municipal corporations to delegate jobs, assign local field
+                    officers, and review resolution records.</p>
             </div>
 
             <!-- Card 5 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(245,158,11,0.08); color: var(--color-warning);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(245,158,11,0.08); color: var(--color-warning);">
                     <i data-lucide="bell"></i>
                 </div>
                 <h3 class="mb-12">Transparent Alerts</h3>
-                <p class="text-secondary text-sm">Citizens get automated SMS updates as status progresses from Submitted to In Progress and finally Resolved.</p>
+                <p class="text-secondary text-sm">Citizens get automated SMS updates as status progresses from Submitted
+                    to In Progress and finally Resolved.</p>
             </div>
 
             <!-- Card 6 -->
             <div class="col card hover-lift" style="grid-column: span 4; padding: var(--space-32);">
-                <div class="stat-icon-wrapper mb-20" style="background-color: rgba(239,68,68,0.08); color: var(--color-danger);">
+                <div class="stat-icon-wrapper mb-20"
+                    style="background-color: rgba(239,68,68,0.08); color: var(--color-danger);">
                     <i data-lucide="layers"></i>
                 </div>
                 <h3 class="mb-12">Multi-Provider Engine</h3>
-                <p class="text-secondary text-sm">Resilient backend utilizing OpenAI, Anthropic, or Gemini API keys interchangeably for zero downtime.</p>
+                <p class="text-secondary text-sm">Resilient backend utilizing OpenAI, Anthropic, or Gemini API keys
+                    interchangeably for zero downtime.</p>
             </div>
         </div>
     </div>
@@ -219,25 +242,29 @@
             <div class="timeline-step">
                 <div class="timeline-node">1</div>
                 <h4 class="timeline-step-title">Snap Issue</h4>
-                <p class="timeline-step-desc">Citizen snaps a photo of road damage or overflowing garbage via mobile web app.</p>
+                <p class="timeline-step-desc">Citizen snaps a photo of road damage or overflowing garbage via mobile web
+                    app.</p>
             </div>
-            
+
             <div class="timeline-step">
                 <div class="timeline-node">2</div>
                 <h4 class="timeline-step-title">AI Processing</h4>
-                <p class="timeline-step-desc">Gemini extracts latitude, longitude, landmark tags, and measures severity ranking.</p>
+                <p class="timeline-step-desc">Gemini extracts latitude, longitude, landmark tags, and measures severity
+                    ranking.</p>
             </div>
 
             <div class="timeline-step">
                 <div class="timeline-node">3</div>
                 <h4 class="timeline-step-title">Officer Delegated</h4>
-                <p class="timeline-step-desc">The matching municipal ward officer is dispatched automatically to handle the site.</p>
+                <p class="timeline-step-desc">The matching municipal ward officer is dispatched automatically to handle
+                    the site.</p>
             </div>
 
             <div class="timeline-step">
                 <div class="timeline-node">4</div>
                 <h4 class="timeline-step-title">Repaired & Closed</h4>
-                <p class="timeline-step-desc">Officer uploads resolution photo; AI verifies resolution work and closes the ticket.</p>
+                <p class="timeline-step-desc">Officer uploads resolution photo; AI verifies resolution work and closes
+                    the ticket.</p>
             </div>
         </div>
     </div>
@@ -255,18 +282,21 @@
         <div class="showcase-container">
             <!-- Simulated Drag Box -->
             <div class="showcase-upload-box" id="showcase-upload-box" style="position: relative;">
-                <div id="showcase-scan-glow" style="position: absolute; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, transparent, var(--color-primary), transparent); opacity: 0; pointer-events: none;"></div>
+                <div id="showcase-scan-glow"
+                    style="position: absolute; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, transparent, var(--color-primary), transparent); opacity: 0; pointer-events: none;">
+                </div>
                 <div class="text-primary-color mb-16" style="font-size: 40px;">
                     <i data-lucide="cloud-upload"></i>
                 </div>
                 <h3>Simulate Photo Upload</h3>
-                <p class="text-sm text-secondary">Click here to select a sample pothole image and run analysis model.</p>
+                <p class="text-sm text-secondary">Click here to select a sample pothole image and run analysis model.
+                </p>
             </div>
 
             <!-- Analysis Outputs -->
             <div class="showcase-result-panel" id="showcase-result-panel">
                 <h3 class="mb-16">AI Extraction Matrix</h3>
-                
+
                 <div class="card showcase-badge-item" style="padding: var(--space-16); margin-bottom: var(--space-12);">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-weight: 700;">Determined Category</span>
@@ -310,27 +340,33 @@
 
         <div class="grid-container">
             <div class="col card hover-lift" style="grid-column: span 4;">
-                <div style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-primary);">
+                <div
+                    style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-primary);">
                     <i data-lucide="smartphone"></i>
                 </div>
                 <h3>Citizen Mobile App</h3>
-                <p class="text-secondary text-sm mb-16">Simple viewport designed for instant snaps, map tracking, and profile statistics verification.</p>
-            </div>
-            
-            <div class="col card hover-lift" style="grid-column: span 4;">
-                <div style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-purple);">
-                    <i data-lucide="building-2"></i>
-                </div>
-                <h3>Authority Portal</h3>
-                <p class="text-secondary text-sm mb-16">Comprehensive desktop queue management allowing supervisor officers to delegate and approve resolutions.</p>
+                <p class="text-secondary text-sm mb-16">Simple viewport designed for instant snaps, map tracking, and
+                    profile statistics verification.</p>
             </div>
 
             <div class="col card hover-lift" style="grid-column: span 4;">
-                <div style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-success);">
+                <div
+                    style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-purple);">
+                    <i data-lucide="building-2"></i>
+                </div>
+                <h3>Authority Portal</h3>
+                <p class="text-secondary text-sm mb-16">Comprehensive desktop queue management allowing supervisor
+                    officers to delegate and approve resolutions.</p>
+            </div>
+
+            <div class="col card hover-lift" style="grid-column: span 4;">
+                <div
+                    style="height: 140px; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: var(--space-20); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--color-success);">
                     <i data-lucide="area-chart"></i>
                 </div>
                 <h3>Analytics Engine</h3>
-                <p class="text-secondary text-sm mb-16">Heatmaps, trend lines, and department efficiency scores tracking resolution times dynamically.</p>
+                <p class="text-secondary text-sm mb-16">Heatmaps, trend lines, and department efficiency scores tracking
+                    resolution times dynamically.</p>
             </div>
         </div>
     </div>
@@ -346,12 +382,16 @@
         </div>
 
         <a href="{% url 'authentication:login' %}" style="display: block; text-decoration: none;">
-            <div class="card hover-lift text-center p-48" style="background: linear-gradient(135deg, rgba(37,99,235,0.05), rgba(124,58,237,0.05)); border: 1px solid var(--border-color); cursor: pointer;">
+            <div class="card hover-lift text-center p-48"
+                style="background: linear-gradient(135deg, rgba(37,99,235,0.05), rgba(124,58,237,0.05)); border: 1px solid var(--border-color); cursor: pointer;">
                 <div class="text-primary-color mb-16" style="font-size: 48px;">
                     <i data-lucide="layout-dashboard"></i>
                 </div>
                 <h3>Launch Interactive Sandbox Mode</h3>
-                <p class="text-sm text-secondary mb-24" style="max-width: 500px; margin-left: auto; margin-right: auto;">Review real-time reporting statistics, assign ward officers, and test theme switcher triggers directly inside the portal sandbox.</p>
+                <p class="text-sm text-secondary mb-24"
+                    style="max-width: 500px; margin-left: auto; margin-right: auto;">Review real-time reporting
+                    statistics, assign ward officers, and test theme switcher triggers directly inside the portal
+                    sandbox.</p>
                 <span class="btn btn-primary">Enter Mock Platform Dashboard</span>
             </div>
         </a>
@@ -373,34 +413,46 @@
                     <tr>
                         <th>Metric</th>
                         <th>Traditional Portals</th>
-                        <th style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">NagarNetra Platform</th>
+                        <th
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            NagarNetra Platform</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td class="text-bold">Reporting Speed</td>
                         <td>10-15 Minutes forms</td>
-                        <td class="text-bold text-primary-color" style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">Under 60 Seconds Snap</td>
+                        <td class="text-bold text-primary-color"
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            Under 60 Seconds Snap</td>
                     </tr>
                     <tr>
                         <td class="text-bold">Issue Routing</td>
                         <td>Manual desk approval</td>
-                        <td class="text-bold text-primary-color" style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">Instant Automated AI Routing</td>
+                        <td class="text-bold text-primary-color"
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            Instant Automated AI Routing</td>
                     </tr>
                     <tr>
                         <td class="text-bold">Tracking</td>
                         <td>Opaque, phone follow-ups</td>
-                        <td class="text-bold text-primary-color" style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">Transparent GPS Timeline</td>
+                        <td class="text-bold text-primary-color"
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            Transparent GPS Timeline</td>
                     </tr>
                     <tr>
                         <td class="text-bold">Duplicate Detection</td>
                         <td>None (Manual filtration)</td>
-                        <td class="text-bold text-primary-color" style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">AI Image Distance Similarity</td>
+                        <td class="text-bold text-primary-color"
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            AI Image Distance Similarity</td>
                     </tr>
                     <tr>
                         <td class="text-bold">Resolution Validation</td>
                         <td>Unverified closed status</td>
-                        <td class="text-bold text-primary-color" style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">Before/After AI Verification</td>
+                        <td class="text-bold text-primary-color"
+                            style="background-color: rgba(37,99,235,0.05); border-left: 2px solid var(--color-primary); border-right: 2px solid var(--color-primary);">
+                            Before/After AI Verification</td>
                     </tr>
                 </tbody>
             </table>
@@ -414,7 +466,8 @@
         <div class="section-header">
             <span class="section-label">Infrastructure</span>
             <h2 class="section-title">Built On Modern Tech Stack</h2>
-            <p class="text-medium">Engineered for sub-second performance, high reliability, and responsive canvas UI.</p>
+            <p class="text-medium">Engineered for sub-second performance, high reliability, and responsive canvas UI.
+            </p>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-24); text-align: center;">
@@ -423,7 +476,7 @@
                 <h4 class="mb-4">Django 5.0</h4>
                 <p class="text-xs text-secondary">Backend Framework</p>
             </div>
-            
+
             <div class="card hover-lift" style="padding: var(--space-24);">
                 <div class="text-primary-color mb-12" style="font-size: 32px;"><i class="lucide-custom">JS</i></div>
                 <h4 class="mb-4">ES6+ Javascript</h4>
@@ -462,7 +515,9 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        When a photo is submitted, the system checks coordinates against active issues within a 50-meter radius. If the images share similar visual components, Gemini flags it as a duplicate, preventing backlog.
+                        When a photo is submitted, the system checks coordinates against active issues within a 50-meter
+                        radius. If the images share similar visual components, Gemini flags it as a duplicate,
+                        preventing backlog.
                     </div>
                 </div>
             </div>
@@ -474,7 +529,8 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        Yes, our report forms include an "anonymous toggle". When active, your profile email and contact information are hidden from public maps and officers.
+                        Yes, our report forms include an "anonymous toggle". When active, your profile email and contact
+                        information are hidden from public maps and officers.
                     </div>
                 </div>
             </div>
@@ -486,7 +542,9 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        Once repairing officers upload the resolution proof snapshot, our vision model matches it against the original report damage. If the repair criteria is satisfied, the status shifts to Resolved.
+                        Once repairing officers upload the resolution proof snapshot, our vision model matches it
+                        against the original report damage. If the repair criteria is satisfied, the status shifts to
+                        Resolved.
                     </div>
                 </div>
             </div>
@@ -498,7 +556,9 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        Resolution timelines depend on severity. Critical safety hazards (e.g. fallen power poles) are prioritized to be resolved in under 6 hours; roads repairs are queued based on city traffic priority lists.
+                        Resolution timelines depend on severity. Critical safety hazards (e.g. fallen power poles) are
+                        prioritized to be resolved in under 6 hours; roads repairs are queued based on city traffic
+                        priority lists.
                     </div>
                 </div>
             </div>
@@ -510,7 +570,8 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        No, citizens can choose to register using standard Email and password credentials, or authenticate instantly using Google OAuth keys.
+                        No, citizens can choose to register using standard Email and password credentials, or
+                        authenticate instantly using Google OAuth keys.
                     </div>
                 </div>
             </div>
@@ -522,7 +583,9 @@
                 </button>
                 <div class="faq-content">
                     <div class="faq-content-inner">
-                        Our AI engine is built with failover handlers. If the primary model becomes unresponsive, request traffic is routed to Anthropic or OpenAI parsed streams, maintaining continuous processing.
+                        Our AI engine is built with failover handlers. If the primary model becomes unresponsive,
+                        request traffic is routed to Anthropic or OpenAI parsed streams, maintaining continuous
+                        processing.
                     </div>
                 </div>
             </div>
@@ -540,7 +603,8 @@
         </div>
 
         <div class="card" style="padding: var(--space-40);">
-            <form onsubmit="event.preventDefault(); showToast('Thank you for your response! We will get back soon.', 'success');">
+            <form
+                onsubmit="event.preventDefault(); showToast('Thank you for your response! We will get back soon.', 'success');">
                 <div class="row mb-16">
                     <div class="col">
                         <label class="form-label">Full Name</label>
@@ -551,10 +615,11 @@
                         <input type="email" class="form-control" placeholder="ramesh@gmail.com" required />
                     </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Message</label>
-                    <textarea class="form-control" placeholder="Tell us how we can help your ward..." required style="min-height: 120px;"></textarea>
+                    <textarea class="form-control" placeholder="Tell us how we can help your ward..." required
+                        style="min-height: 120px;"></textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-full">

@@ -105,6 +105,18 @@ class LoginForm(forms.Form):
             'id': 'login-password'
         })
     )
+    role = forms.ChoiceField(
+        required=True,
+        choices=(
+            ('Citizen', 'Citizen'),
+            ('Authority', 'Authority'),
+            ('Admin', 'Admin'),
+        ),
+        widget=forms.Select(attrs={
+            'class': 'form-control',
+            'id': 'login-role'
+        })
+    )
     remember_me = forms.BooleanField(
         required=False,
         widget=forms.CheckboxInput(attrs={

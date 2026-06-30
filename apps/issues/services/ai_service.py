@@ -22,11 +22,11 @@ class AIService:
         if res["success"]:
             data = res["data"]
             
-            # Map PWD and sanitation naming conventions if returned by AI
-            dept = data.get("department", "Municipal General Administration")
+            # Map department names to local conventions when AI provides them directly.
+            dept = data["department"]
             if dept == "Sanitation":
                 dept = "Sanitation & Waste Management"
-            elif dept == "Roads" or dept == "Public Works":
+            elif dept in {"Roads", "Public Works"}:
                 dept = "Public Works Dept (PWD)"
             elif dept == "Electricity":
                 dept = "Electricity & Street Lighting"
@@ -38,11 +38,11 @@ class AIService:
             return {
                 "provider": res["provider"],
                 "model": res["model"],
-                "classification": data.get("category", category_hint),
-                "summary": data.get("summary", ""),
-                "severity": float(data.get("severity", 5.0)),
-                "priority": data.get("priority", "Medium"),
-                "confidence": float(data.get("confidence", 85.0)) / 100.0 if float(data.get("confidence", 85.0)) > 1.0 else float(data.get("confidence", 0.85)),
+                "classification": data["category"],
+                "summary": data["summary"],
+                "severity": float(data["severity"]),
+                "priority": data["priority"],
+                "confidence": float(data["confidence"]) / 100.0 if float(data["confidence"]) > 1.0 else float(data["confidence"]),
                 "department": dept,
                 "latency": res.get("latency", 0.0),
                 "raw_response": json.dumps(data)

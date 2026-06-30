@@ -69,8 +69,8 @@ class IssueService:
             longitude=data['longitude']
         )
         
-        # Get Department instance matching the name/code or create a default department
-        dept_name = data.get('department_name', 'Municipal General Administration')
+        # Get Department instance matching the name/code. Must be provided by AI.
+        dept_name = data['department_name']
         department, _ = Department.objects.get_or_create(
             name=dept_name,
             defaults={'code': dept_name[:20].upper().replace(' ', '_'), 'description': 'Auto generated department'}
@@ -85,8 +85,8 @@ class IssueService:
             description=data['description'],
             category=data['category'],
             status='AI Analysed' if 'ai_results' in data else 'Submitted',
-            priority=data.get('priority', 'Medium'),
-            severity=data.get('severity', 0.0),
+            priority=data['priority'],
+            severity=data['severity'],
             is_duplicate=(duplicate_issue is not None),
             duplicate_of=duplicate_issue
         )
@@ -103,16 +103,16 @@ class IssueService:
             ai_data = data['ai_results']
             AIAnalysis.objects.create(
                 issue=issue,
-                provider=ai_data.get('provider', 'Gemini'),
-                model=ai_data.get('model', 'gemini-1.5-flash'),
-                summary=ai_data.get('summary', ''),
-                classification=ai_data.get('classification', ''),
-                severity=ai_data.get('severity', 0.0),
-                priority=ai_data.get('priority', 'Medium'),
-                confidence=ai_data.get('confidence', 1.0),
-                department=ai_data.get('department', ''),
-                raw_response=ai_data.get('raw_response', '{}'),
-                latency=ai_data.get('latency', 0.0)
+                provider=ai_data['provider'],
+                model=ai_data['model'],
+                summary=ai_data['summary'],
+                classification=ai_data['classification'],
+                severity=ai_data['severity'],
+                priority=ai_data['priority'],
+                confidence=ai_data['confidence'],
+                department=ai_data['department'],
+                raw_response=ai_data['raw_response'],
+                latency=ai_data['latency']
             )
 
         # 6. Save History

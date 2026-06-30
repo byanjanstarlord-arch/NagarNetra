@@ -155,25 +155,6 @@
             <span class="account-role">Citizen</span>
         </a>
         
-        <!-- Alok Patnaik (Authority) -->
-        <a href="{% url 'authentication:google_callback' %}?email=alok.authority@nagarnetra.gov&first_name=Alok&last_name=Patnaik&role=Authority" class="account-item">
-            <div class="account-avatar" style="background-color: #D97706;">A</div>
-            <div class="account-details">
-                <div class="account-name">Alok Patnaik</div>
-                <div class="account-email">alok.authority@nagarnetra.gov</div>
-            </div>
-            <span class="account-role role-authority">Officer</span>
-        </a>
-
-        <!-- Sushree Mishra (Admin) -->
-        <a href="{% url 'authentication:google_callback' %}?email=sushree.admin@nagarnetra.gov&first_name=Sushree&last_name=Mishra&role=Admin" class="account-item">
-            <div class="account-avatar" style="background-color: #DC2626;">S</div>
-            <div class="account-details">
-                <div class="account-name">Sushree Mishra</div>
-                <div class="account-email">sushree.admin@nagarnetra.gov</div>
-            </div>
-            <span class="account-role role-admin">Admin</span>
-        </a>
     </div>
 
     <!-- Manual test credentials Form -->
@@ -190,13 +171,7 @@
                 <input type="text" name="last_name" class="form-control" placeholder="Last Name" required style="font-size: 13px; padding: 8px 12px;" />
             </div>
         </div>
-        <div class="form-group" style="margin-bottom: 16px;">
-            <select name="role" class="form-control" style="font-size: 13px; padding: 8px 12px;">
-                <option value="Citizen">Citizen Role</option>
-                <option value="Authority">Authority Role</option>
-                <option value="Admin">Admin Role</option>
-            </select>
-        </div>
+        <input type="hidden" name="role" value="Citizen" />
         <button type="submit" class="btn btn-primary w-full btn-sm">
             <span>Simulate Custom Signup</span>
         </button>

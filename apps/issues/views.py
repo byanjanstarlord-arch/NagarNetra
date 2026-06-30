@@ -60,24 +60,29 @@ def submit_issue_view(request):
                 "landmark": landmark,
             }
 
-            # If AI analysis was run and cached in form hidden fields, extract it
+            # If AI analysis was run and cached in form hidden fields, extract it.
+            # Otherwise, force a backend AI analysis and do not generate default values.
             ai_data_json = request.POST.get('ai_analysis_data')
+            ai_data = None
+            required_ai_keys = [
+                'provider', 'model', 'classification', 'summary', 'severity',
+                'priority', 'confidence', 'department', 'latency', 'raw_response'
+            ]
+
             if ai_data_json:
                 try:
                     ai_data = json.loads(ai_data_json)
-                    data['ai_results'] = ai_data
-                    data['priority'] = ai_data.get('priority', 'Medium')
-                    data['severity'] = ai_data.get('severity', 0.0)
-                    data['department_name'] = ai_data.get('department', 'Municipal General Administration')
                 except json.JSONDecodeError:
-                    pass
-            else:
-                # Direct backend AI execution if javascript failed or was bypassed
-                ai_results = AIService.analyze_issue_image(files[0], category)
-                data['ai_results'] = ai_results
-                data['priority'] = ai_results.get('priority', 'Medium')
-                data['severity'] = ai_results.get('severity', 0.0)
-                data['department_name'] = ai_results.get('department', 'Municipal General Administration')
+                    ai_data = None
+
+            if ai_data is None or not all(key in ai_data for key in required_ai_keys):
+                # Force backend AI analysis if client-side cached AI data is absent or incomplete.
+                ai_data = AIService.analyze_issue_image(files[0], category)
+
+            data['ai_results'] = ai_data
+            data['priority'] = ai_data['priority']
+            data['severity'] = ai_data['severity']
+            data['department_name'] = ai_data['department']
 
             # Create the issue
             issue = IssueService.create_issue_record(request.user, data, files)
@@ -129,10 +134,14 @@ def analyze_api(request):
     """
     if request.method == "POST":
         try:
-            if 'image' not in request.FILES:
+            image_file = request.FILES.get('image')
+            if not image_file:
+                image_files = request.FILES.getlist('images')
+                image_file = image_files[0] if image_files else None
+
+            if not image_file:
                 return JsonResponse({"success": False, "error": "No image attachment was uploaded."}, status=400)
             
-            image_file = request.FILES['image']
             category = request.POST.get('category', 'Others')
             
             # Validate size & formats

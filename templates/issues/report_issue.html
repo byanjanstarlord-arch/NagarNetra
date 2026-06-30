@@ -253,51 +253,121 @@
             document.getElementById("form-longitude").value = lng.toFixed(6);
         }
 
+        function reverseGeocode(lat, lng) {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+            return fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then((response) => {
+                    if (!response.ok) throw new Error('Reverse geocode failed');
+                    return response.json();
+                })
+                .then((data) => {
+                    return data.display_name || `Coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                });
+        }
+
+        function updateAddressFromCoordinates(lat, lng, fallbackText) {
+            const addressInput = document.getElementById("report-address");
+            addressInput.value = "Looking up address...";
+            reverseGeocode(lat, lng)
+                .then((address) => { addressInput.value = address; })
+                .catch(() => { addressInput.value = fallbackText; });
+        }
+
         // Initialize values
         updateFormLocation(activeLat, activeLng);
+        document.getElementById("report-address").value = "";
 
         // Update coordinates on dragend
         marker.on('dragend', function (e) {
             const pos = marker.getLatLng();
             updateFormLocation(pos.lat, pos.lng);
-            // Reverse geocode simulation
-            document.getElementById("report-address").value = `Saheed Nagar Coordinates: ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`;
+            updateAddressFromCoordinates(pos.lat, pos.lng, `Coordinates: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`);
         });
 
         // GPS Capture
         const gpsBtn = document.getElementById("btn-gps-grab");
         gpsBtn.addEventListener("click", () => {
-            if (navigator.geolocation) {
-                gpsBtn.disabled = true;
-                gpsBtn.innerHTML = `<span>Grabbing Coordinates...</span>`;
-                
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const lat = position.coords.latitude;
-                        const lng = position.coords.longitude;
-                        map.setView([lat, lng], 16);
-                        marker.setLatLng([lat, lng]);
-                        updateFormLocation(lat, lng);
-                        document.getElementById("report-address").value = "Bhubaneswar, Odisha (Captured via GPS)";
-                        
-                        gpsBtn.disabled = false;
-                        gpsBtn.innerHTML = `<i data-lucide="check"></i><span>Coordinates Grabbed</span>`;
-                        if (window.lucide) lucide.createIcons();
-                        showToast("GPS coordinates successfully captured!", "success");
-                    },
-                    () => {
-                        // Fallback prefill if denied or local
-                        map.setView([activeLat, activeLng], 15);
-                        marker.setLatLng([activeLat, activeLng]);
-                        updateFormLocation(activeLat, activeLng);
-                        document.getElementById("report-address").value = "Saheed Nagar Market Area, Bhubaneswar, Odisha";
-                        
-                        gpsBtn.disabled = false;
-                        gpsBtn.innerHTML = `<span>Fallback Prefilled</span>`;
-                        showToast("GPS Denied. Fallback location set.", "info");
+            if (!navigator.geolocation) return;
+
+            let watchId = null;
+            let attemptCount = 0;
+            const maxAttempts = 5;
+            let bestPosition = null;
+            
+            const finishGps = (position, message, success = true) => {
+                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                map.setView([lat, lng], 16);
+                marker.setLatLng([lat, lng]);
+                updateFormLocation(lat, lng);
+                updateAddressFromCoordinates(lat, lng, `Coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+
+                gpsBtn.disabled = false;
+                gpsBtn.innerHTML = success
+                    ? `<i data-lucide="check"></i><span>Coordinates Grabbed</span>`
+                    : `<span>GPS Fallback</span>`;
+                if (window.lucide) lucide.createIcons();
+                showToast(message, success ? "success" : "info");
+            };
+
+            const updateStatus = (accuracy) => {
+                gpsBtn.innerHTML = `<span>Acquiring GPS&#8230; ${accuracy ? accuracy.toFixed(0) + 'm' : ''}</span>`;
+            };
+
+            gpsBtn.disabled = true;
+            gpsBtn.innerHTML = `<span>Starting GPS...</span>`;
+
+            const timeoutId = setTimeout(() => {
+                if (bestPosition) {
+                    finishGps(bestPosition, "GPS coordinates successfully captured!", true);
+                } else {
+                    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                    map.setView([activeLat, activeLng], 15);
+                    marker.setLatLng([activeLat, activeLng]);
+                    updateFormLocation(activeLat, activeLng);
+                    updateAddressFromCoordinates(activeLat, activeLng, `Coordinates: ${activeLat.toFixed(6)}, ${activeLng.toFixed(6)}`);
+                    gpsBtn.disabled = false;
+                    gpsBtn.innerHTML = `<span>Fallback Prefilled</span>`;
+                    showToast("Unable to acquire precise GPS. Using default location.", "info");
+                }
+            }, 12000);
+
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    attemptCount += 1;
+
+                    if (!bestPosition || position.coords.accuracy < bestPosition.coords.accuracy) {
+                        bestPosition = position;
                     }
-                );
-            }
+
+                    updateStatus(position.coords.accuracy);
+
+                    const isAccurate = position.coords.accuracy <= 50;
+                    const shouldFinish = isAccurate || attemptCount >= maxAttempts;
+
+                    if (shouldFinish && bestPosition) {
+                        clearTimeout(timeoutId);
+                        finishGps(bestPosition, "GPS coordinates successfully captured!", true);
+                    }
+                },
+                (error) => {
+                    clearTimeout(timeoutId);
+                    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                    map.setView([activeLat, activeLng], 15);
+                    marker.setLatLng([activeLat, activeLng]);
+                    updateFormLocation(activeLat, activeLng);
+                    updateAddressFromCoordinates(activeLat, activeLng, `Coordinates: ${activeLat.toFixed(6)}, ${activeLng.toFixed(6)}`);
+                    gpsBtn.disabled = false;
+                    gpsBtn.innerHTML = `<span>Fallback Prefilled</span>`;
+                    showToast("Unable to acquire precise GPS. Using default location.", "info");
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 5000,
+                    maximumAge: 0
+                }
+            );
         });
 
         // Drag & Drop visual events

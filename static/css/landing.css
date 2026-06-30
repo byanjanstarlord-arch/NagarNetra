@@ -2,8 +2,8 @@
 
 /* Hero layout */
 .hero-section {
-    min-height: 100vh;
-    padding-top: 100px;
+    /* padding-top: 140px; */
+    padding-bottom: 80px;
     display: flex;
     align-items: center;
     position: relative;
@@ -124,9 +124,23 @@
     transition: transform var(--transition-normal);
 }
 
-.float-card-1 { top: 15%; left: 5%; animation: float 6s ease-in-out infinite; }
-.float-card-2 { top: 50%; right: 5%; animation: float 6s ease-in-out infinite 1.5s; }
-.float-card-3 { bottom: 10%; left: 20%; animation: float 6s ease-in-out infinite 3s; }
+.float-card-1 {
+    top: 15%;
+    left: 5%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.float-card-2 {
+    top: 50%;
+    right: 5%;
+    animation: float 6s ease-in-out infinite 1.5s;
+}
+
+.float-card-3 {
+    bottom: 10%;
+    left: 20%;
+    animation: float 6s ease-in-out infinite 3s;
+}
 
 .float-card-icon {
     width: 32px;
@@ -383,21 +397,21 @@
         grid-template-columns: 1fr;
         gap: var(--space-32);
     }
-    
+
     .hero-visual-container {
         height: 360px;
     }
-    
+
     .showcase-container {
         grid-template-columns: 1fr;
         padding: var(--space-24);
     }
-    
+
     .timeline-wrapper {
         flex-direction: column;
         gap: var(--space-32);
     }
-    
+
     .timeline-wrapper::before {
         display: none;
     }

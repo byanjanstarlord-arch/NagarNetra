@@ -13,13 +13,22 @@ class GeminiProvider(BaseProvider):
             raise APIKeyMissingError("GEMINI_API_KEY environment variable is missing.")
         return key
 
+    def _get_model_name(self) -> str:
+        return os.environ.get("GEMINI_MODEL", "models/gemini-2.5-flash")
+
+    def _format_model_path(self, model_name: str) -> str:
+        if model_name.startswith("models/"):
+            return model_name
+        return f"models/{model_name}"
+
     def health_check(self) -> bool:
         """
         Verify provider availability by making a lightweight request.
         """
         try:
             key = self.get_api_key()
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={key}"
+            model_name = self._format_model_path(self._get_model_name())
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name.split('/')[-1]}:generateContent?key={key}"
             headers = {"Content-Type": "application/json"}
             payload = {
                 "contents": [{"parts": [{"text": "ping"}]}],
@@ -35,7 +44,8 @@ class GeminiProvider(BaseProvider):
         Send image and prompt to Gemini Vision endpoint.
         """
         key = self.get_api_key()
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={key}"
+        model_name = self._format_model_path(self._get_model_name())
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name.split('/')[-1]}:generateContent?key={key}"
         headers = {"Content-Type": "application/json"}
         
         b64_image = base64.b64encode(image_data).decode('utf-8')

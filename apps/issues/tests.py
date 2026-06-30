@@ -77,7 +77,8 @@ class IssuesTestCase(TestCase):
             "priority": "High",
             "confidence": 0.95,
             "department": "Public Works Dept (PWD)",
-            "latency": 1.10
+            "latency": 1.10,
+            "raw_response": "{\"category\": \"Road Damage\", \"summary\": \"AI identified road damage hazard requiring inspection.\"}"
         }
 
         form_data = {

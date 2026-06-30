@@ -14,9 +14,9 @@
     white-space: nowrap;
     user-select: none;
     transition: background-color var(--transition-fast),
-                border-color var(--transition-fast),
-                transform var(--transition-fast),
-                box-shadow var(--transition-fast);
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .btn:active {
@@ -103,7 +103,7 @@
 }
 
 .btn-lg {
-    padding: var(--space-16) var(--space-28);
+    padding: var(--space-16) var(--space-32);
     font-size: 16px;
     border-radius: var(--radius-lg);
 }

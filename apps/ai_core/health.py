@@ -7,7 +7,7 @@ from apps.ai_core.providers.groq import GroqProvider
 
 class AIHealthMonitor:
     @staticmethod
-    def get_provider_adapter(name: str):
+    def get_provider_adapter(name: str, model_name: str = None):
         """
         Instantiates appropriate adapter for a provider name.
         """
@@ -18,6 +18,8 @@ class AIHealthMonitor:
         }
         adapter_cls = adapters.get(name)
         if adapter_cls:
+            if name == "OpenRouter":
+                return adapter_cls(model_name=model_name)
             return adapter_cls()
         return None
 
@@ -28,14 +30,13 @@ class AIHealthMonitor:
         """
         # Ensure default providers are populated
         from apps.ai_core.router import AIRouter
-        if not AIProvider.objects.exists():
-            AIRouter.initialize_default_providers()
+        AIRouter.initialize_default_providers()
 
         providers = AIProvider.objects.all()
         health_report = {}
 
         for prov in providers:
-            adapter = AIHealthMonitor.get_provider_adapter(prov.name)
+            adapter = AIHealthMonitor.get_provider_adapter(prov.name, prov.model_name)
             if not adapter:
                 prov.health_status = 'Down'
                 prov.save()

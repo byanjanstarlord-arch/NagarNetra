@@ -1,10 +1,15 @@
+import json
+import os
+import urllib.parse
+import urllib.request
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
-import json
 
 from apps.authentication.forms import LoginForm, RegistrationForm, ForgotPasswordForm, ResetPasswordForm
 from apps.authentication.services.auth_service import AuthService
@@ -23,15 +28,17 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
+            role = form.cleaned_data['role']
             try:
                 user = AuthService.authenticate_user(request, email, password)
-                messages.success(request, f"Welcome back, {user.first_name}!")
-                
-                # Check remember me
-                if not form.cleaned_data.get('remember_me'):
-                    request.session.set_expiry(0) # expires on browser close
-                
-                return _redirect_based_on_role(user)
+                if user.profile.role != role:
+                    messages.error(request, "The selected role does not match this account.")
+                else:
+                    messages.success(request, f"Welcome back, {user.first_name}!")
+                    # Check remember me
+                    if not form.cleaned_data.get('remember_me'):
+                        request.session.set_expiry(0) # expires on browser close
+                    return _redirect_based_on_role(user)
             except Exception as e:
                 messages.error(request, str(e))
     else:
@@ -129,33 +136,101 @@ def reset_password_view(request):
 
 def google_login_view(request):
     """
-    Redirects user to Google OAuth simulation selector in development mode.
+    Redirects user to Google's OAuth 2.0 authorization endpoint.
     """
-    return render(request, "authentication/google_mock.html")
+    client_id = os.getenv('GOOGLE_CLIENT_ID')
+    if not client_id or client_id == 'google-client-id-placeholder':
+        messages.error(request, "Google OAuth is not configured. Please set GOOGLE_CLIENT_ID.")
+        return redirect("authentication:login")
+
+    redirect_uri = request.build_absolute_uri(reverse('authentication:google_callback'))
+    params = {
+        'client_id': client_id,
+        'redirect_uri': redirect_uri,
+        'response_type': 'code',
+        'scope': 'openid email profile',
+        'access_type': 'offline',
+        'prompt': 'consent',
+    }
+    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urllib.parse.urlencode(params)}"
+    return redirect(auth_url)
 
 
 def google_callback_view(request):
     """
-    Callback that processes simulated Google sign-in.
+    Callback that processes Google OAuth sign-in.
     """
-    role = request.GET.get('role', 'Citizen')
-    email = request.GET.get('email', '')
-    first_name = request.GET.get('first_name', 'Google')
-    last_name = request.GET.get('last_name', 'User')
+    error_param = request.GET.get('error')
+    if error_param:
+        messages.error(request, f"Google OAuth error: {error_param}")
+        return redirect("authentication:login")
+
+    code = request.GET.get('code')
+    if not code:
+        messages.error(request, "Google OAuth callback did not provide an authorization code.")
+        return redirect("authentication:login")
+
+    client_id = os.getenv('GOOGLE_CLIENT_ID')
+    client_secret = os.getenv('GOOGLE_CLIENT_SECRET')
+    if not client_id or not client_secret or client_id == 'google-client-id-placeholder' or client_secret == 'google-client-secret-placeholder':
+        messages.error(request, "Google OAuth is not configured. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.")
+        return redirect("authentication:login")
+
+    redirect_uri = request.build_absolute_uri(reverse('authentication:google_callback'))
+
+    token_data = urllib.parse.urlencode({
+        'code': code,
+        'client_id': client_id,
+        'client_secret': client_secret,
+        'redirect_uri': redirect_uri,
+        'grant_type': 'authorization_code',
+    }).encode('utf-8')
+
+    token_request = urllib.request.Request(
+        'https://oauth2.googleapis.com/token',
+        data=token_data,
+        headers={
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+    )
+
+    try:
+        with urllib.request.urlopen(token_request) as response:
+            token_response = json.loads(response.read().decode('utf-8'))
+    except Exception as exc:
+        messages.error(request, f"Google token exchange failed: {exc}")
+        return redirect("authentication:login")
+
+    access_token = token_response.get('access_token')
+    if not access_token:
+        messages.error(request, "Google OAuth token response did not include an access token.")
+        return redirect("authentication:login")
+
+    userinfo_request = urllib.request.Request(
+        'https://openidconnect.googleapis.com/v1/userinfo',
+        headers={
+            'Authorization': f'Bearer {access_token}'
+        }
+    )
+
+    try:
+        with urllib.request.urlopen(userinfo_request) as response:
+            userinfo = json.loads(response.read().decode('utf-8'))
+    except Exception as exc:
+        messages.error(request, f"Failed to fetch Google user info: {exc}")
+        return redirect("authentication:login")
+
+    email = userinfo.get('email')
+    first_name = userinfo.get('given_name', 'Google')
+    last_name = userinfo.get('family_name', 'User')
 
     if not email:
-        messages.error(request, "OAuth callback failed. Email address was not provided.")
+        messages.error(request, "Google account did not provide an email address.")
         return redirect("authentication:login")
-    
+
     try:
         user = GoogleService.authenticate_or_create_google_user(request, email, first_name, last_name)
-        
-        # Enforce selected role on profile
-        profile = user.profile
-        profile.role = role
-        profile.save()
-        
-        messages.success(request, f"Google login successful! Welcome as {role}.")
+        messages.success(request, "Google login successful!")
         return _redirect_based_on_role(user)
     except Exception as e:
         messages.error(request, f"Google auth error: {str(e)}")
